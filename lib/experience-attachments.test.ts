@@ -99,7 +99,11 @@ test('첨부 자료의 개수, 종류, 제목, URL을 검증한다', () => {
   )
   assert.equal(
     parseExperienceAttachments(['pdf'], ['보고서'], ['javascript:alert(1)']),
-    '첨부 자료 주소는 http:// 또는 https:// 로 시작해야 합니다.',
+    '첨부 자료 주소는 https://로 시작해야 합니다.',
+  )
+  assert.equal(
+    parseExperienceAttachments(['link'], ['링크'], ['http://example.com']),
+    '첨부 자료 주소는 https://로 시작해야 합니다.',
   )
   assert.equal(
     parseExperienceAttachments(

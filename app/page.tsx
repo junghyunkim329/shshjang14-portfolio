@@ -1,10 +1,22 @@
 import { ExperienceCard } from '@/components/experience-card'
+import { PortfolioImage } from '@/components/portfolio-image'
 import { SiteFooter, SiteHeader } from '@/components/site-header'
 import {
   getExperiences,
   getHomepageFeaturedExperienceIds,
 } from '@/lib/experiences'
 import { selectHomepageExperiences } from '@/lib/homepage-experiences'
+import {
+  buildPageMetadata,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+} from '@/lib/portfolio-presentation'
+
+export const metadata: Metadata = buildPageMetadata(
+  SITE_NAME,
+  SITE_DESCRIPTION,
+  '/',
+)
 
 export default async function Home() {
   const [allExperiences, featuredIds] = await Promise.all([
@@ -15,11 +27,18 @@ export default async function Home() {
   return (
     <>
       <SiteHeader />
-      <main>
+      <main id="top">
         <section className="about">
           <h1>About me</h1>
           <div className="intro">
-            <img src="/main.png" alt="오늘의 기록을 상징하는 캐릭터" />
+            <div className="intro-image-frame">
+              <PortfolioImage
+                src="/main.png"
+                alt="오늘의 기록을 상징하는 캐릭터"
+                priority
+                sizes="(max-width: 1024px) 90vw, 58vw"
+              />
+            </div>
             <div>
               <h2>Introduction</h2>
               <p>
@@ -41,14 +60,19 @@ export default async function Home() {
             longer because it&apos;s nice to learn more about what makes someone
             tick.
           </p> */}
-          <div className="card-grid">
-            {experiences.map((experience) => (
-              <ExperienceCard key={experience.id} experience={experience} />
-            ))}
-          </div>
+          {experiences.length ? (
+            <div className="card-grid">
+              {experiences.map((experience) => (
+                <ExperienceCard key={experience.id} experience={experience} />
+              ))}
+            </div>
+          ) : (
+            <p className="experience-empty">아직 등록된 경험이 없습니다.</p>
+          )}
         </section>
       </main>
       <SiteFooter />
     </>
   )
 }
+import type { Metadata } from 'next'

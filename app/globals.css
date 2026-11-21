@@ -4,19 +4,28 @@
 :root {
   color-scheme: light;
   --ink: #0b0b0b;
+  --ink-soft: #333;
+  --ink-subtle: #555;
   --muted: #747474;
+  --placeholder: #6f6f6f;
+  --icon-muted: #767676;
   --accent: rgb(234 224 215 / 5%);
+  --surface: #fff;
+  --surface-muted: #f7f7f5;
+  --border: #dedede;
+  --border-strong: #bdbdbd;
+  --content-width: 1160px;
 }
 * {
   box-sizing: border-box;
 }
 html {
-  background: #fff;
+  background: var(--surface);
 }
 body {
   margin: 0;
   color: var(--ink);
-  background: #fff;
+  background: var(--surface);
   font-family:
     ui-sans-serif,
     system-ui,
@@ -30,15 +39,51 @@ a {
   color: inherit;
   text-decoration: none;
 }
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: max(24px, calc((100vw - var(--content-width)) / 2));
+  z-index: 100;
+  min-height: 44px;
+  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--surface);
+  transform: translateY(calc(-100% - 24px));
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+.site-container,
+main {
+  width: min(calc(100% - 48px), var(--content-width));
+  margin-right: auto;
+  margin-left: auto;
+}
+::selection {
+  background: var(--ink);
+  color: var(--surface);
+}
 .site-header {
   height: 96px;
-  padding: 22px 5%;
+  background: var(--surface);
+}
+.site-header .site-container {
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #fff;
 }
 .brand {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   font-size: clamp(16px, 3vw, 20px);
   font-weight: 800;
   letter-spacing: -0.08em;
@@ -49,14 +94,18 @@ a {
   font-size: 16px;
 }
 .site-header nav a {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: opacity 0.2s ease;
 }
 .site-header nav a:hover {
   opacity: 0.5;
 }
 main {
-  max-width: 1160px;
-  margin: 0 auto;
+  max-width: none;
 }
 .about {
   padding: 108px 0 115px;
@@ -74,12 +123,16 @@ main {
   align-items: center;
   gap: 62px;
 }
-.intro img {
+.intro-image-frame {
+  position: relative;
   width: 100%;
   height: 378px;
+  overflow: hidden;
+  border-radius: 15px;
+}
+.intro-image-frame img {
   object-fit: cover;
   object-position: center;
-  border-radius: 15px;
 }
 .intro h2,
 .interests > h2 {
@@ -121,9 +174,9 @@ main {
 .experience-card {
   display: block;
   overflow: hidden;
-  border: 1px solid #dedede;
+  border: 1px solid var(--border);
   border-radius: 15px;
-  background: #fff;
+  background: var(--surface);
   color: inherit;
   text-decoration: none;
   box-shadow: 0 6px 13px rgb(0 0 0 / 6%);
@@ -133,14 +186,17 @@ main {
   color: inherit;
   text-decoration: none;
 }
-.experience-card-link > img {
-  display: block;
+.experience-card-image {
+  position: relative;
   width: 100%;
   height: 235px;
+  overflow: hidden;
+}
+.experience-card-image img {
   object-fit: contain;
   object-position: center;
 }
-.experience-card-link > img[src='/main.png'] {
+.experience-card-image img.experience-card-image-cover {
   object-fit: cover;
 }
 .card-copy {
@@ -155,7 +211,7 @@ main {
   padding: 5px 9px;
   border-radius: 999px;
   background: #f1f1ef;
-  color: #555;
+  color: var(--ink-subtle);
   font-size: 12px;
   font-weight: 700;
 }
@@ -193,12 +249,15 @@ main {
   display: flex;
   align-items: center;
   gap: 12px;
-  border: 1px solid #dedede;
+  border: 1px solid var(--border);
   border-radius: 12px;
   color: var(--muted);
 }
 .experience-search:focus-within {
   border-color: #0b0b0b;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--ink);
 }
 .experience-search input {
   width: 100%;
@@ -208,8 +267,13 @@ main {
   background: transparent;
   font: inherit;
 }
+.experience-search input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
 .experience-search input::placeholder {
-  color: #999;
+  color: var(--placeholder);
 }
 .experience-filters {
   display: flex;
@@ -218,10 +282,11 @@ main {
   margin-top: 18px;
 }
 .experience-filters button {
+  min-height: 44px;
   padding: 9px 16px;
-  border: 1px solid #dedede;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
   color: var(--muted);
   font: inherit;
   cursor: pointer;
@@ -286,7 +351,10 @@ main {
   font-size: 14px;
 }
 .admin-text-button {
+  min-height: 44px;
   padding: 4px 0;
+  display: inline-flex;
+  align-items: center;
   border: 0;
   background: transparent;
   font: inherit;
@@ -433,7 +501,7 @@ main {
 .admin-primary-button,
 .admin-secondary-button,
 .admin-delete-button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 10px 16px;
   display: inline-flex;
   align-items: center;
@@ -743,7 +811,7 @@ main {
   text-align: center;
 }
 .article-page {
-  max-width: 920px;
+  max-width: var(--content-width);
   padding: 42px 0 130px;
 }
 .experience-back-button {
@@ -752,9 +820,10 @@ main {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid #dedede;
+  min-height: 44px;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   font: inherit;
   font-size: 14px;
@@ -784,15 +853,25 @@ main {
 .article-edit-button {
   margin-top: 12px;
 }
-.article-image {
-  display: block;
-  /* width: 100%; */
+.article-image-frame {
+  position: relative;
+  width: min(100%, 720px);
   height: 300px;
-  object-fit: cover;
+  overflow: hidden;
   border-radius: 14px;
   margin-left: auto;
   margin-right: auto;
   margin-bottom: 92px;
+}
+.article-image-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.article-image-frame img.article-image-cover {
+  object-fit: cover;
 }
 .article-body {
   max-width: 720px;
@@ -841,7 +920,7 @@ main {
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 14px;
-  border: 1px solid #dedede;
+  border: 1px solid var(--border);
   border-radius: 10px;
   color: var(--ink);
   transition:
@@ -849,8 +928,8 @@ main {
     background 0.2s ease;
 }
 .article-attachment-link:hover {
-  border-color: #bdbdbd;
-  background: #f7f7f7;
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
 }
 .article-attachment-link span {
   padding: 5px 8px;
@@ -875,7 +954,7 @@ main {
   align-items: center;
   gap: 6px;
   padding: 11px 16px;
-  border: 1px solid #dedede;
+  border: 1px solid var(--border);
   border-radius: 999px;
   color: var(--ink);
   font-size: 15px;
@@ -884,24 +963,28 @@ main {
     background 0.2s ease;
 }
 .article-reference-link:hover {
-  border-color: #bdbdbd;
-  background: #f7f7f7;
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
 }
 .site-footer {
   border-top: 1px solid #ddd;
-  padding: 54px 5%;
+  padding: 54px 0;
+  font-size: 20px;
+}
+.site-footer .site-container {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 20px;
 }
 .socials {
   display: flex;
   gap: 22px;
-  color: #888;
+  color: var(--icon-muted);
   font-weight: 700;
 }
 .socials a {
+  min-width: 44px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -916,18 +999,6 @@ main {
   stroke-width: 1.8;
 }
 @media (max-width: 1200px) {
-  main {
-    padding-left: 5%;
-    padding-right: 5%;
-  }
-  .experience-page {
-    padding-right: 5%;
-    padding-left: 5%;
-  }
-  .interests {
-    padding-left: 5%;
-    padding-right: 5%;
-  }
   .card-grid,
   .interests > h2,
   .section-lede {
@@ -947,7 +1018,7 @@ main {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
-  .intro img {
+  .intro-image-frame {
     height: clamp(300px, 48vw, 360px);
   }
   .intro p {
@@ -967,7 +1038,7 @@ main {
   .experience-page .card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .experience-card-link > img {
+  .experience-card-image {
     height: 200px;
   }
   .card-copy {
@@ -986,7 +1057,7 @@ main {
     padding-bottom: 100px;
   }
   .article-page {
-    padding: 34px 5% 100px;
+    padding: 34px 0 100px;
   }
   .article-heading {
     margin-bottom: 48px;
@@ -994,25 +1065,28 @@ main {
   .article-heading h1 {
     font-size: 48px;
   }
-  .article-image {
+  .article-image-frame {
     width: 100%;
-    height: auto;
+    height: min(56vw, 420px);
     max-height: 420px;
-    object-fit: contain;
   }
 }
 @media (max-width: 700px) {
   .site-header {
-    height: 128px;
-    padding: 22px 18px;
+    height: auto;
+    min-height: 128px;
+  }
+  .site-header .site-container {
+    min-height: 128px;
+    padding: 18px 0;
     display: block;
   }
   .brand {
     display: block;
-    margin-bottom: 20px;
+    margin-bottom: 4px;
   }
   .site-header nav {
-    gap: 24px;
+    gap: 18px;
     font-size: 14px;
   }
   .about {
@@ -1029,7 +1103,7 @@ main {
     align-items: stretch;
     gap: 34px;
   }
-  .intro img {
+  .intro-image-frame {
     height: 176px;
   }
   .intro h2,
@@ -1039,10 +1113,10 @@ main {
   }
   .intro p,
   .section-lede {
-    font-size: 13px;
+    font-size: 16px;
   }
   .interests {
-    padding: 48px 18px 80px;
+    padding: 48px 0 80px;
   }
   .section-lede {
     margin-bottom: 100px;
@@ -1055,7 +1129,7 @@ main {
   .experience-page .card-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .experience-card-link > img {
+  .experience-card-image {
     height: 172px;
   }
   .card-copy {
@@ -1070,7 +1144,7 @@ main {
     font-size: 14px;
   }
   .experience-page {
-    padding: 84px 24px 90px;
+    padding: 84px 0 90px;
   }
   .experience-page > h1 {
     margin-bottom: 40px;
@@ -1145,12 +1219,12 @@ main {
   }
   .admin-row-actions .admin-secondary-button,
   .admin-row-actions .admin-delete-button {
-    min-height: 36px;
+    min-height: 44px;
     padding: 8px 10px;
     font-size: 12px;
   }
   .article-page {
-    padding: 26px 20px 90px;
+    padding: 26px 0 90px;
   }
   .article-heading {
     margin-bottom: 38px;
@@ -1166,7 +1240,8 @@ main {
   .article-heading span {
     font-size: 14px;
   }
-  .article-image {
+  .article-image-frame {
+    width: 100%;
     height: 166px;
     margin-bottom: 64px;
   }
@@ -1174,7 +1249,7 @@ main {
     font-size: 18px;
   }
   .article-body p {
-    font-size: 14px;
+    font-size: 16px;
   }
   .article-attachment-link {
     grid-template-columns: auto 1fr;
@@ -1187,9 +1262,11 @@ main {
     font-size: 30px;
   }
   .site-footer {
-    padding: 28px 18px;
-    display: block;
+    padding: 28px 0;
     font-size: 15px;
+  }
+  .site-footer .site-container {
+    display: block;
   }
   .socials {
     margin-top: 18px;

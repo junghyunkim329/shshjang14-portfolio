@@ -1,5 +1,18 @@
 export const ADMIN_SESSION_COOKIE_NAME = 'portfolio-admin-session'
 export const ADMIN_SESSION_DURATION_SECONDS = 60 * 60 * 12
+export const ADMIN_LOGIN_ATTEMPT_LIMIT = 5
+export const ADMIN_LOGIN_WINDOW_SECONDS = 15 * 60
+
+export function getAdminLoginAttemptState(
+  attemptCount: number,
+  retryAfterSeconds: number,
+) {
+  const allowed = attemptCount <= ADMIN_LOGIN_ATTEMPT_LIMIT
+  return {
+    allowed,
+    retryAfterSeconds: allowed ? 0 : Math.max(1, retryAfterSeconds),
+  }
+}
 
 function getAdminSessionCookieOptions(secure: boolean, path: string) {
   return {

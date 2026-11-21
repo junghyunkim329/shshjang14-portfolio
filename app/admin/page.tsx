@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import { AdminLoginForm } from './admin-login-form'
 import { logoutAdmin } from './actions'
 import { DeleteExperienceForm } from './delete-experience-form'
@@ -12,6 +13,16 @@ import {
 import { getExperienceTemplateLabel } from '@/lib/experience-templates'
 import { listPublicImagePaths } from '@/lib/public-images'
 import { FeaturedExperiencesForm } from './featured-experiences-form'
+import { buildPageMetadata } from '@/lib/portfolio-presentation'
+
+export const metadata: Metadata = {
+  ...buildPageMetadata(
+    '관리자',
+    '포트폴리오 경험 데이터를 관리합니다.',
+    '/admin',
+  ),
+  robots: { index: false, follow: false },
+}
 
 export const dynamic = 'force-dynamic'
 
@@ -25,41 +36,51 @@ export default async function AdminPage({
 
   if (!authenticated) {
     return (
-      <main className="admin-page">
-        <div className="admin-panel admin-login-panel">
-          <Link className="admin-back-link" href="/">
-            ← 포트폴리오로 돌아가기
-          </Link>
-          <p className="admin-eyebrow">ADMIN</p>
-          <h1>관리자 로그인</h1>
-          <p className="admin-description">
-            경험 데이터를 관리하려면 관리자 비밀번호를 입력하세요.
-          </p>
-          {!isAdminConfigured() && (
-            <p className="admin-notice">
-              서버 환경 변수 <code>ADMIN_PASSWORD</code>와{' '}
-              <code>ADMIN_SESSION_SECRET</code>(32자 이상)을 설정해야 로그인할
-              수 있습니다.
+      <>
+        <a className="skip-link" href="#top">
+          본문으로 건너뛰기
+        </a>
+        <main className="admin-page" id="top">
+          <div className="admin-panel admin-login-panel">
+            <Link className="admin-back-link" href="/">
+              ← 포트폴리오로 돌아가기
+            </Link>
+            <p className="admin-eyebrow">ADMIN</p>
+            <h1>관리자 로그인</h1>
+            <p className="admin-description">
+              경험 데이터를 관리하려면 관리자 비밀번호를 입력하세요.
             </p>
-          )}
-          <AdminLoginForm />
-        </div>
-      </main>
+            {!isAdminConfigured() && (
+              <p className="admin-notice">
+                서버 환경 변수 <code>ADMIN_PASSWORD</code>와{' '}
+                <code>ADMIN_SESSION_SECRET</code>(32자 이상)을 설정해야 로그인할
+                수 있습니다.
+              </p>
+            )}
+            <AdminLoginForm />
+          </div>
+        </main>
+      </>
     )
   }
 
   if (!process.env.MONGODB_URI) {
     return (
-      <main className="admin-page">
-        <div className="admin-panel">
-          <AdminTopBar />
-          <h1>경험 관리</h1>
-          <p className="admin-notice">
-            경험을 저장하려면 서버 환경 변수 <code>MONGODB_URI</code>를
-            설정해주세요.
-          </p>
-        </div>
-      </main>
+      <>
+        <a className="skip-link" href="#top">
+          본문으로 건너뛰기
+        </a>
+        <main className="admin-page" id="top">
+          <div className="admin-panel">
+            <AdminTopBar />
+            <h1>경험 관리</h1>
+            <p className="admin-notice">
+              경험을 저장하려면 서버 환경 변수 <code>MONGODB_URI</code>를
+              설정해주세요.
+            </p>
+          </div>
+        </main>
+      </>
     )
   }
 
@@ -92,8 +113,12 @@ export default async function AdminPage({
   const showEditor = params.new === '1' || Boolean(params.edit)
 
   return (
-    <main className="admin-page">
-      <div className="admin-panel admin-dashboard">
+    <>
+      <a className="skip-link" href="#top">
+        본문으로 건너뛰기
+      </a>
+      <main className="admin-page" id="top">
+        <div className="admin-panel admin-dashboard">
         <AdminTopBar />
         <div className="admin-title-row">
           <div>
@@ -180,8 +205,9 @@ export default async function AdminPage({
             </ul>
           )}
         </section>
-      </div>
-    </main>
+        </div>
+      </main>
+    </>
   )
 }
 

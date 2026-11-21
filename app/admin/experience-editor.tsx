@@ -650,7 +650,11 @@ export function ExperienceEditor({
           </fieldset>
         ))}
       </div>
-      {state.error && <p className="admin-form-message">{state.error}</p>}
+      {state.error && (
+        <p className="admin-form-message" role="alert">
+          {state.error}
+        </p>
+      )}
       <button
         className="admin-primary-button"
         disabled={pending || uploading}

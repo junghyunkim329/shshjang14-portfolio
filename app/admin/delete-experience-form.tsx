@@ -37,7 +37,11 @@ export function DeleteExperienceForm({ id }: { id: string }) {
           {pending ? '삭제 중...' : '삭제'}
         </button>
       </form>
-      {state.error && <p className="admin-form-message">{state.error}</p>}
+      {state.error && (
+        <p className="admin-form-message" role="alert">
+          {state.error}
+        </p>
+      )}
     </div>
   )
 }

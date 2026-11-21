@@ -79,10 +79,10 @@ function isAttachmentKind(value: string): value is ExperienceAttachmentKind {
   return EXPERIENCE_ATTACHMENT_KINDS.some((kind) => kind === value)
 }
 
-function isHttpUrl(value: string) {
+function isHttpsUrl(value: string) {
   try {
     const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
+    return url.protocol === 'https:'
   } catch {
     return false
   }
@@ -115,8 +115,8 @@ export function parseExperienceAttachments(
     if (!title || !url) {
       return '첨부 자료 이름과 주소를 모두 입력해주세요.'
     }
-    if (!isHttpUrl(url)) {
-      return '첨부 자료 주소는 http:// 또는 https:// 로 시작해야 합니다.'
+    if (!isHttpsUrl(url)) {
+      return '첨부 자료 주소는 https://로 시작해야 합니다.'
     }
 
     attachments.push({ kind, title, url })

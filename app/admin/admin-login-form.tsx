@@ -19,7 +19,11 @@ export function AdminLoginForm() {
           type="password"
         />
       </label>
-      {state.error && <p className="admin-form-message">{state.error}</p>}
+      {state.error && (
+        <p className="admin-form-message" role="alert">
+          {state.error}
+        </p>
+      )}
       <button className="admin-primary-button" disabled={pending} type="submit">
         {pending ? '확인 중...' : '로그인'}
       </button>

@@ -18,6 +18,7 @@ import {
 } from '@/lib/experiences'
 import { isExperienceTemplateId } from '@/lib/experience-templates'
 import { parseExperienceAttachments } from '@/lib/experience-attachments'
+import { registerAdminLoginAttempt } from '@/lib/admin-login-rate-limit'
 import {
   formatExperienceDate,
   isValidDateInput,
@@ -33,10 +34,10 @@ function getText(formData: FormData, key: string) {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-function isHttpUrl(value: string) {
+function isHttpsUrl(value: string) {
   try {
     const url = new URL(value)
-    return url.protocol === 'http:' || url.protocol === 'https:'
+    return url.protocol === 'https:'
   } catch {
     return false
   }
@@ -46,6 +47,16 @@ export async function loginAdmin(
   _previousState: AdminActionState,
   formData: FormData,
 ): Promise<AdminActionState> {
+  try {
+    const attempt = await registerAdminLoginAttempt()
+    if (!attempt.allowed) {
+      return { error: '로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.' }
+    }
+  } catch (error) {
+    console.error('Failed to verify admin login rate limit:', error)
+    return { error: '로그인을 확인할 수 없습니다. 잠시 후 다시 시도해주세요.' }
+  }
+
   const passwordValue = formData.get('password')
   const password = typeof passwordValue === 'string' ? passwordValue : ''
   if (!verifyAdminPassword(password)) {
@@ -116,12 +127,12 @@ function parseExperience(formData: FormData): Experience | string {
     !(
       image.startsWith('/') && !image.startsWith('//')
     ) &&
-    !/^https?:\/\/\S+$/i.test(image)
+    !/^https:\/\/\S+$/i.test(image)
   ) {
     return '이미지는 https:// 또는 / 로 시작하는 주소를 입력해주세요.'
   }
-  if (referenceLink && !isHttpUrl(referenceLink)) {
-    return '참고 링크는 http:// 또는 https:// 로 시작하는 주소를 입력해주세요.'
+  if (referenceLink && !isHttpsUrl(referenceLink)) {
+    return '참고 링크는 https://로 시작하는 주소를 입력해주세요.'
   }
 
   const sections = headings.map((heading, index) => ({

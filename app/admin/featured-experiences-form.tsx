@@ -66,7 +66,11 @@ export function FeaturedExperiencesForm({
           </div>
         )}
       </fieldset>
-      {state.error && <p className="admin-form-message">{state.error}</p>}
+      {state.error && (
+        <p className="admin-form-message" role="alert">
+          {state.error}
+        </p>
+      )}
       {state.success && (
         <p className="admin-success-message">홈 화면 표시 설정을 저장했습니다.</p>
       )}
