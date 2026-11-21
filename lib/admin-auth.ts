@@ -57,8 +57,11 @@ export async function createAdminSession() {
 
 export async function clearAdminSession() {
   const cookieStore = await cookies()
-  const cookie = expireAdminSessionCookie(process.env.NODE_ENV === 'production')
-  cookieStore.set(cookie.name, cookie.value, cookie.options)
+  const secure = process.env.NODE_ENV === 'production'
+  for (const path of ['/', '/admin']) {
+    const cookie = expireAdminSessionCookie(secure, path)
+    cookieStore.set(cookie.name, cookie.value, cookie.options)
+  }
 }
 
 export async function hasAdminSession() {

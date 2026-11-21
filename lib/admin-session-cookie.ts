@@ -1,12 +1,12 @@
 export const ADMIN_SESSION_COOKIE_NAME = 'portfolio-admin-session'
 export const ADMIN_SESSION_DURATION_SECONDS = 60 * 60 * 12
 
-function getAdminSessionCookieOptions(secure: boolean) {
+function getAdminSessionCookieOptions(secure: boolean, path: string) {
   return {
     httpOnly: true,
     secure,
     sameSite: 'lax' as const,
-    path: '/admin',
+    path,
   }
 }
 
@@ -15,18 +15,18 @@ export function createAdminSessionCookie(value: string, secure: boolean) {
     name: ADMIN_SESSION_COOKIE_NAME,
     value,
     options: {
-      ...getAdminSessionCookieOptions(secure),
+      ...getAdminSessionCookieOptions(secure, '/'),
       maxAge: ADMIN_SESSION_DURATION_SECONDS,
     },
   }
 }
 
-export function expireAdminSessionCookie(secure: boolean) {
+export function expireAdminSessionCookie(secure: boolean, path = '/') {
   return {
     name: ADMIN_SESSION_COOKIE_NAME,
     value: '',
     options: {
-      ...getAdminSessionCookieOptions(secure),
+      ...getAdminSessionCookieOptions(secure, path),
       maxAge: 0,
     },
   }

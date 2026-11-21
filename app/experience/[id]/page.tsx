@@ -1,6 +1,8 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ExperienceBackButton } from '@/components/experience-back-button'
 import { SiteFooter, SiteHeader } from '@/components/site-header'
+import { hasAdminSession } from '@/lib/admin-auth'
 import { getExperience, getExperiences } from '@/lib/experiences'
 import { getExperienceTemplateLabel } from '@/lib/experience-templates'
 
@@ -14,7 +16,10 @@ export default async function ExperienceDetail({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const experience = await getExperience(id)
+  const [experience, canEdit] = await Promise.all([
+    getExperience(id),
+    hasAdminSession(),
+  ])
   if (!experience) notFound()
   return (
     <>
@@ -26,6 +31,14 @@ export default async function ExperienceDetail({
             {getExperienceTemplateLabel(experience.template)} · {experience.date}
           </p>
           <h1>{experience.title}</h1>
+          {canEdit && (
+            <Link
+              className="admin-secondary-button article-edit-button"
+              href={`/admin?edit=${encodeURIComponent(experience.id)}`}
+            >
+              게시글 수정
+            </Link>
+          )}
         </header>
         <img className="article-image" src={experience.image} alt="" />
         <div className="article-body">

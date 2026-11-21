@@ -5,14 +5,22 @@ import {
   expireAdminSessionCookie,
 } from './admin-session-cookie.ts'
 
-test('로그아웃 쿠키는 로그인 쿠키와 동일한 경로에서 즉시 만료된다', () => {
+test('관리자 로그인 쿠키는 공개 게시글 페이지에서도 사용할 수 있다', () => {
   const created = createAdminSessionCookie('signed-token', false)
-  const expired = expireAdminSessionCookie(false)
 
-  assert.equal(created.options.path, '/admin')
-  assert.equal(expired.options.path, created.options.path)
+  assert.equal(created.options.path, '/')
+})
+
+test('로그아웃 쿠키는 현재 및 기존 경로에서 즉시 만료된다', () => {
+  const expired = expireAdminSessionCookie(false)
+  const expiredLegacy = expireAdminSessionCookie(false, '/admin')
+
+  assert.equal(expired.options.path, '/')
   assert.equal(expired.options.maxAge, 0)
   assert.equal(expired.value, '')
+  assert.equal(expiredLegacy.options.path, '/admin')
+  assert.equal(expiredLegacy.options.maxAge, 0)
+  assert.equal(expiredLegacy.value, '')
 })
 
 test('운영 환경의 생성·만료 쿠키에는 모두 secure 속성이 적용된다', () => {
