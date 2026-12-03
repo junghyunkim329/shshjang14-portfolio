@@ -7,6 +7,13 @@ export const EXPERIENCE_TEMPLATE_IDS = [
 
 export type ExperienceTemplateId = (typeof EXPERIENCE_TEMPLATE_IDS)[number]
 
+export const EXPERIENCE_ACTIVITY_GROUPS = ['교내', '대외'] as const
+export type ExperienceActivityGroup = (typeof EXPERIENCE_ACTIVITY_GROUPS)[number]
+
+export function isExperienceActivityGroup(value: string): value is ExperienceActivityGroup {
+  return EXPERIENCE_ACTIVITY_GROUPS.some((group) => group === value)
+}
+
 type ExperienceTemplate = {
   label: string
   description: string
@@ -69,8 +76,9 @@ export function createTemplateSections(templateId: ExperienceTemplateId) {
 export function shouldPreserveTemplateSections(
   templateId: ExperienceTemplateId,
   sections: ReadonlyArray<{ heading: string; body: string }>,
+  defaultCount?: number,
 ) {
-  const defaultHeadings = EXPERIENCE_TEMPLATES[templateId].headings
+  const defaultHeadings = EXPERIENCE_TEMPLATES[templateId].headings.slice(0, defaultCount)
   return (
     sections.length !== defaultHeadings.length ||
     sections.some(

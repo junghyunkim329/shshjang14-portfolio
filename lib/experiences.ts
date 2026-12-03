@@ -1,6 +1,7 @@
 import { MongoClient, type Collection } from 'mongodb'
 import {
   isExperienceTemplateId,
+  type ExperienceActivityGroup,
   type ExperienceTemplateId,
 } from '@/lib/experience-templates'
 import {
@@ -11,6 +12,8 @@ import {
 export type Experience = {
   id: string
   template: ExperienceTemplateId
+  activityGroup?: ExperienceActivityGroup
+  ongoing?: boolean
   title: string
   description: string
   image: string

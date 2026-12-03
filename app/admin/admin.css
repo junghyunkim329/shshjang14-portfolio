@@ -499,6 +499,26 @@
   border-top: 1px solid var(--admin-line);
 }
 
+.admin-editor-section > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.admin-editor-section > header p {
+  grid-column: 1 / -1;
+}
+
+.admin-form-step {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #f4f4f2;
+  color: var(--admin-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
 .admin-editor-section header h2 {
   margin: 0;
   font-size: 17px;
@@ -522,6 +542,46 @@
 
 .admin-field-wide {
   grid-column: 1 / -1;
+}
+
+.admin-end-date {
+  display: grid;
+  gap: 7px;
+}
+
+.admin-end-date > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 8px;
+  border: 1px solid #ddd;
+  border-radius: var(--admin-radius);
+}
+
+.admin-form .admin-end-date input[type='date'] {
+  min-height: 39px;
+  padding-inline: 3px;
+  border: 0;
+}
+
+.admin-form .admin-ongoing {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--admin-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.admin-form .admin-ongoing input {
+  width: 15px;
+  height: 15px;
+  min-height: 0;
+  padding: 0;
+  flex: 0 0 15px;
+  appearance: auto;
+  accent-color: var(--ink);
 }
 
 .admin-required {
@@ -684,8 +744,7 @@
 
 .admin-section-toolbar,
 .admin-section-toolbar > span,
-.admin-section-actions,
-.admin-attachment-actions {
+.admin-section-actions {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -724,7 +783,21 @@
 }
 
 .admin-reference-row {
-  grid-template-columns: minmax(135px, 1fr) minmax(0, 3fr) auto;
+  grid-template-columns: 180px minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.admin-reference-kind {
+  display: grid;
+  gap: 6px;
+}
+
+.admin-optional-fields > summary {
+  width: fit-content;
+  margin-bottom: 6px;
+  color: var(--admin-muted);
+  font-size: 12px;
+  cursor: pointer;
 }
 
 .admin-media-row :is(img, video) {
@@ -733,10 +806,6 @@
   object-fit: contain;
   border-radius: var(--admin-radius);
   background: var(--admin-bg);
-}
-
-.admin-attachment-actions {
-  flex-wrap: wrap;
 }
 
 .admin-editor-footer {
@@ -839,11 +908,12 @@
   }
 
   .admin-reference-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(98px, 1fr) minmax(0, 2fr) auto;
+    gap: 6px;
   }
 
-  .admin-reference-row label:first-child {
-    grid-column: 1 / -1;
+  .admin-reference-row .admin-icon-button {
+    width: 36px;
   }
 
   .admin-section-fieldset {

@@ -4,6 +4,7 @@ import {
   EXPERIENCE_TEMPLATE_IDS,
   EXPERIENCE_TEMPLATES,
   createTemplateSections,
+  isExperienceActivityGroup,
   isExperienceTemplateId,
   shouldPreserveTemplateSections,
 } from './experience-templates.ts'
@@ -53,4 +54,18 @@ test('아직 작성하지 않은 기본 항목은 다른 템플릿의 권장 항
     ),
     false,
   )
+})
+
+test('새 경험의 기본 내용 세 칸만 교체하고 작성한 내용은 보존한다', () => {
+  const sections = createTemplateSections('project').slice(0, 3)
+  assert.equal(shouldPreserveTemplateSections('project', sections, 3), false)
+  sections[0].body = '작성한 내용'
+  assert.equal(shouldPreserveTemplateSections('project', sections, 3), true)
+})
+
+test('활동 구분은 지원하는 값만 허용한다', () => {
+  assert.equal(isExperienceActivityGroup('교내'), true)
+  assert.equal(isExperienceActivityGroup('대외'), true)
+  assert.equal(isExperienceActivityGroup(''), false)
+  assert.equal(isExperienceActivityGroup('기타'), false)
 })

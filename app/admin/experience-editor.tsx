@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, Check, GripVertical, Plus, Upload, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, GripVertical, Plus, X } from 'lucide-react'
 import { uploadPresigned } from '@vercel/blob/client'
 import { useActionState, useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useRouter } from 'next/navigation'
@@ -9,6 +9,7 @@ import { saveExperience, type AdminActionState } from './actions'
 import type { Experience } from '@/lib/experiences'
 import {
   createTemplateSections,
+  EXPERIENCE_ACTIVITY_GROUPS,
   EXPERIENCE_TEMPLATE_IDS,
   EXPERIENCE_TEMPLATES,
   shouldPreserveTemplateSections,
@@ -26,6 +27,13 @@ import { moveExperienceSection } from '@/lib/experience-sections'
 const initialState: AdminActionState = {}
 const maximumCoverImageSize = 5 * 1024 * 1024
 const sectionLimit = 20
+const initialSectionCount = 3
+const referencePresets = [
+  { title: 'GitHub', kind: 'link' },
+  { title: 'Notion', kind: 'link' },
+  { title: 'PPT', kind: 'presentation' },
+  { title: 'PDF', kind: 'pdf' },
+] as const
 const attachmentLabels: Record<ExperienceAttachmentKind, string> = {
   image: '사진/GIF',
   video: '동영상',
@@ -57,11 +65,13 @@ export function ExperienceEditor({
     experience?.template ?? 'project',
   )
   const [sections, setSections] = useState(
-    (experience?.sections ?? createTemplateSections('project')).map(
+    (experience?.sections ?? createTemplateSections('project').slice(0, initialSectionCount)).map(
       (section, index) => ({ ...section, key: `section-${index}` }),
     ),
   )
   const [image, setImage] = useState(experience?.image ?? '')
+  const [ongoing, setOngoing] = useState(experience?.ongoing === true)
+  const coverSection = useRef<HTMLElement>(null)
   const [attachments, setAttachments] = useState<EditableAttachment[]>(() =>
     (experience?.attachments ?? []).map(createEditableAttachment),
   )
@@ -82,12 +92,13 @@ export function ExperienceEditor({
   function selectTemplate(nextTemplate: ExperienceTemplateId) {
     if (nextTemplate === template) return
 
-    const preserveSections = shouldPreserveTemplateSections(template, sections)
+    const defaultCount = experience ? undefined : initialSectionCount
+    const preserveSections = shouldPreserveTemplateSections(template, sections, defaultCount)
     setTemplate(nextTemplate)
     if (preserveSections) return
 
     setSections(
-      createTemplateSections(nextTemplate).map((section) => ({
+      createTemplateSections(nextTemplate).slice(0, defaultCount).map((section) => ({
         ...section,
         key: crypto.randomUUID(),
       })),
@@ -215,9 +226,7 @@ export function ExperienceEditor({
     }
   }
 
-  function addLinkAttachment(
-    kind: Extract<ExperienceAttachmentKind, 'pdf' | 'presentation' | 'link'>,
-  ) {
+  function addLinkAttachment() {
     if (attachments.length >= MAX_EXPERIENCE_ATTACHMENTS) {
       setAttachmentUploadError(
         `첨부 자료는 최대 ${MAX_EXPERIENCE_ATTACHMENTS}개까지 등록할 수 있습니다.`,
@@ -227,7 +236,7 @@ export function ExperienceEditor({
     setAttachmentUploadError('')
     setAttachments((current) => [
       ...current,
-      createEditableAttachment({ kind, title: '', url: '' }),
+      createEditableAttachment({ ...referencePresets[0], url: '' }),
     ])
   }
 
@@ -271,8 +280,14 @@ export function ExperienceEditor({
     (/^https:\/\/\S+$/i.test(image) || /^\/(?![/\\])\S+$/.test(image))
 
   return (
-    <form className="admin-form experience-editor" action={formAction}>
+    <form className="admin-form experience-editor" action={formAction} onSubmit={(event) => {
+      if (image.trim()) return
+      event.preventDefault()
+      setUploadError('대표 이미지를 선택해주세요.')
+      coverSection.current?.focus()
+    }}>
       {experience && <input name="originalId" type="hidden" value={experience.id} />}
+      <input name="image" type="hidden" value={image} />
       {attachments.map((attachment) => (
         <div hidden key={attachment.key}>
           <input name="attachmentKind" type="hidden" value={attachment.kind} />
@@ -284,6 +299,7 @@ export function ExperienceEditor({
       <section className="admin-editor-section" aria-labelledby="admin-basic-title">
         <header>
           <h2 id="admin-basic-title">기본 정보</h2>
+          <span className="admin-form-step" aria-label="5개 섹션 중 1번째">1 / 5</span>
           <p>포트폴리오 카드와 상세 페이지 상단에 표시됩니다.</p>
         </header>
         <div className="admin-form-grid">
@@ -299,14 +315,20 @@ export function ExperienceEditor({
             <span>한 줄 설명 <RequiredMark /></span>
             <textarea defaultValue={experience?.description} name="description" required rows={1} />
           </label>
-          <label className="admin-field-wide">
+          <label>
+            <span>활동 구분 {(!experience || experience.activityGroup) && <RequiredMark />}</span>
+            <select name="activityGroup" defaultValue={experience?.activityGroup ?? ''} required={!experience || Boolean(experience.activityGroup)}>
+              <option value="">선택</option>
+              {EXPERIENCE_ACTIVITY_GROUPS.map((group) => <option key={group}>{group}</option>)}
+            </select>
+          </label>
+          <label>
             <span>경험 유형 <RequiredMark /></span>
             <select name="template" onChange={(event) => selectTemplate(event.currentTarget.value as ExperienceTemplateId)} value={template} required>
               {EXPERIENCE_TEMPLATE_IDS.map((templateId) => (
                 <option key={templateId} value={templateId}>{EXPERIENCE_TEMPLATES[templateId].label}</option>
               ))}
             </select>
-            <span className="admin-field-hint">{EXPERIENCE_TEMPLATES[template].description}</span>
           </label>
           <label>
             <span>시작일 <RequiredMark /></span>
@@ -317,21 +339,27 @@ export function ExperienceEditor({
               type="date"
             />
           </label>
-          <label>
-            종료일
-            <input defaultValue={toDateInputValue(experience?.endDate)} name="endDate" type="date" />
-          </label>
+          <div className="admin-end-date">
+            <label htmlFor="admin-end-date">종료일</label>
+            <div>
+              <input defaultValue={toDateInputValue(experience?.endDate)} disabled={ongoing} id="admin-end-date" name="endDate" type="date" />
+              <label className="admin-ongoing">
+                <input checked={ongoing} name="ongoing" onChange={(event) => setOngoing(event.currentTarget.checked)} type="checkbox" value="1" />
+                현재 활동 중
+              </label>
+            </div>
+          </div>
           <label className="admin-field-wide">
             <span>태그 <RequiredMark /></span>
             <input defaultValue={experience?.tags.join(', ')} name="tags" placeholder="예: 정보 보안, 해킹" required />
-            <span className="admin-field-hint">태그는 쉼표로 구분합니다.</span>
           </label>
         </div>
       </section>
 
-      <section className="admin-editor-section" aria-labelledby="admin-cover-title">
+      <section className="admin-editor-section" aria-labelledby="admin-cover-title" ref={coverSection} tabIndex={-1}>
         <header>
           <h2 id="admin-cover-title">미디어</h2>
+          <span className="admin-form-step" aria-label="5개 섹션 중 2번째">2 / 5</span>
           <p>목록 카드의 썸네일과 상세 페이지 상단에 표시됩니다.</p>
         </header>
         <p className="admin-cover-label">대표 이미지 <RequiredMark /></p>
@@ -360,7 +388,6 @@ export function ExperienceEditor({
             </fieldset>
           )}
           <label className="admin-upload-zone">
-            <Upload size={18} aria-hidden="true" />
             <span>
               이미지를 드래그하거나 클릭해 업로드하세요
               <small>5MB 이하의 JPG, PNG, WebP, GIF</small>
@@ -377,16 +404,10 @@ export function ExperienceEditor({
             <span className="admin-field-hint" role="status">대표 이미지 업로드 중... {uploadProgress}%</span>
           )}
           {uploadError && <span className="admin-image-upload-error" role="alert">{uploadError}</span>}
-          <label>
-            대표 이미지 URL
-            <input
-              onChange={(event) => setImage(event.currentTarget.value)}
-              name="image"
-              placeholder="https://... 또는 /image.jpg"
-              required
-              value={image}
-            />
-          </label>
+          <details className="admin-optional-fields" open={showCoverPreview || undefined}>
+            <summary>대표 이미지 URL 직접 입력</summary>
+            <input aria-label="대표 이미지 URL" onChange={(event) => setImage(event.currentTarget.value)} placeholder="https://... 또는 /image.jpg" value={image} />
+          </details>
           {showCoverPreview && (
             <img className="admin-image-preview" src={image} alt="경험 사진 미리보기" referrerPolicy="no-referrer" />
           )}
@@ -396,6 +417,7 @@ export function ExperienceEditor({
       <section className="admin-editor-section" aria-labelledby="admin-content-title">
         <header>
           <h2 id="admin-content-title">경험 내용</h2>
+          <span className="admin-form-step" aria-label="5개 섹션 중 3번째">3 / 5</span>
           <p>소제목과 본문을 입력하고, 손잡이를 끌거나 화살표를 눌러 순서를 바꿀 수 있습니다.</p>
         </header>
         <div className="admin-section-list">
@@ -511,10 +533,11 @@ export function ExperienceEditor({
 
       <section className="admin-editor-section" aria-labelledby="admin-media-title">
         <header>
-          <h2 id="admin-media-title">첨부 미디어</h2>
+          <h2 id="admin-media-title">미디어</h2>
+          <span className="admin-form-step" aria-label="5개 섹션 중 4번째">4 / 5</span>
           <p>여러 파일을 한 번에 선택할 수 있습니다. 사진 5MB, GIF 10MB, MP4·WebM 동영상 50MB 이하만 가능합니다.</p>
         </header>
-        <p className="admin-field-hint">{attachments.length}/{MAX_EXPERIENCE_ATTACHMENTS}개 첨부</p>
+        <p className="admin-field-hint">{attachments.length} / {MAX_EXPERIENCE_ATTACHMENTS}</p>
         <input
           accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
           aria-label="미디어 파일 선택"
@@ -554,62 +577,65 @@ export function ExperienceEditor({
       <section className="admin-editor-section" aria-labelledby="admin-references-title">
         <header>
           <h2 id="admin-references-title">참고 자료</h2>
-          <p>상세 페이지에 표시할 PDF, 발표 자료, 웹 링크를 추가할 수 있습니다.</p>
+          <span className="admin-form-step" aria-label="5개 섹션 중 5번째">5 / 5</span>
+          <p>GitHub · Notion · PPT · PDF를 고르거나 직접 입력으로 이름을 지정할 수 있습니다.</p>
         </header>
-        {referenceAttachments.map((attachment, index) => (
-          <div className="admin-reference-row" key={attachment.key}>
-            <label>
-              {attachmentLabels[attachment.kind]} {index + 1} 이름
+        {referenceAttachments.map((attachment, index) => {
+          const preset = referencePresets.find(({ title, kind }) => title === attachment.title && kind === attachment.kind)
+          return (
+            <div className="admin-reference-row" key={attachment.key}>
+              <div className="admin-reference-kind">
+                <select aria-label={`참고 자료 ${index + 1} 유형`} value={preset?.title ?? ''} onChange={(event) => {
+                  const choice = referencePresets.find(({ title }) => title === event.currentTarget.value)
+                  setAttachments((current) => current.map((item) =>
+                    item.key === attachment.key ? { ...item, ...(choice ?? { title: '' }) } : item,
+                  ))
+                }}>
+                  {referencePresets.map(({ title }) => <option key={title}>{title}</option>)}
+                  <option value="">직접 입력</option>
+                </select>
+                {!preset && <input aria-label={`참고 자료 ${index + 1} 이름`} onChange={(event) => updateAttachment(attachment.key, 'title', event.currentTarget.value)} placeholder="자료 이름" required value={attachment.title} />}
+              </div>
               <input
-                onChange={(event) => updateAttachment(attachment.key, 'title', event.currentTarget.value)}
-                placeholder="자료 이름"
-                required
-                value={attachment.title}
-              />
-            </label>
-            <label>
-              URL
-              <input
+                aria-label={`참고 자료 ${index + 1} URL`}
                 onChange={(event) => updateAttachment(attachment.key, 'url', event.currentTarget.value)}
                 placeholder="https://..."
                 required
                 type="url"
                 value={attachment.url}
               />
+              <button
+                aria-label={`참고 자료 ${index + 1} 삭제`}
+                className="admin-icon-button admin-row-delete"
+                onClick={() => removeAttachment(attachment.key)}
+                type="button"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+          )
+        })}
+        <button
+          className="admin-secondary-button admin-add-section"
+          disabled={uploading || attachments.length >= MAX_EXPERIENCE_ATTACHMENTS}
+          onClick={addLinkAttachment}
+          type="button"
+        >
+          <Plus size={14} aria-hidden="true" /> 참고 자료 추가
+        </button>
+        <details className="admin-optional-fields" open={Boolean(experience?.referenceLink || experience?.quote) || undefined}>
+          <summary>대표 참고 링크 및 인용 문구</summary>
+          <div className="admin-form-grid">
+            <label>
+              대표 참고 링크 (선택)
+              <input defaultValue={experience?.referenceLink} name="referenceLink" placeholder="https://..." type="url" />
             </label>
-            <button
-              aria-label={`참고 자료 ${index + 1} 삭제`}
-              className="admin-icon-button admin-row-delete"
-              onClick={() => removeAttachment(attachment.key)}
-              type="button"
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
+            <label>
+              인용 문구 (선택)
+              <textarea defaultValue={experience?.quote} name="quote" rows={2} />
+            </label>
           </div>
-        ))}
-        <div className="admin-attachment-actions">
-          {(['pdf', 'presentation', 'link'] as const).map((kind) => (
-            <button
-              className="admin-secondary-button"
-              disabled={uploading || attachments.length >= MAX_EXPERIENCE_ATTACHMENTS}
-              key={kind}
-              onClick={() => addLinkAttachment(kind)}
-              type="button"
-            >
-              <Plus size={14} aria-hidden="true" /> {attachmentLabels[kind]} 추가
-            </button>
-          ))}
-        </div>
-        <div className="admin-form-grid">
-          <label>
-            대표 참고 링크 (선택)
-            <input defaultValue={experience?.referenceLink} name="referenceLink" placeholder="https://..." type="url" />
-          </label>
-          <label>
-            인용 문구 (선택)
-            <textarea defaultValue={experience?.quote} name="quote" rows={2} />
-          </label>
-        </div>
+        </details>
       </section>
 
       {state.error && <p className="admin-form-message" role="alert">{state.error}</p>}

@@ -15,7 +15,7 @@ import {
   saveHomepageFeaturedExperienceIds,
   type Experience,
 } from '@/lib/experiences'
-import { isExperienceTemplateId } from '@/lib/experience-templates'
+import { isExperienceActivityGroup, isExperienceTemplateId } from '@/lib/experience-templates'
 import { parseExperienceAttachments } from '@/lib/experience-attachments'
 import { registerAdminLoginAttempt } from '@/lib/admin-login-rate-limit'
 import {
@@ -73,6 +73,8 @@ export async function loginAdmin(
 function parseExperience(formData: FormData): Experience | string {
   const id = getText(formData, 'id')
   const template = getText(formData, 'template')
+  const activityGroup = getText(formData, 'activityGroup')
+  const ongoing = getText(formData, 'ongoing')
   const title = getText(formData, 'title')
   const description = getText(formData, 'description')
   const image = getText(formData, 'image')
@@ -97,6 +99,12 @@ function parseExperience(formData: FormData): Experience | string {
   }
   if (!isExperienceTemplateId(template)) {
     return '지원하는 경험 템플릿을 선택해주세요.'
+  }
+  if ((activityGroup || !getText(formData, 'originalId')) && !isExperienceActivityGroup(activityGroup)) {
+    return '활동 구분을 선택해주세요.'
+  }
+  if (ongoing && (ongoing !== '1' || endDate)) {
+    return '현재 활동 중인 경험은 종료일을 입력하지 않습니다.'
   }
   if (typeof attachments === 'string') return attachments
   if (!title || !description || !image) {
@@ -140,10 +148,12 @@ function parseExperience(formData: FormData): Experience | string {
   return {
     id,
     template,
+    ...(isExperienceActivityGroup(activityGroup) ? { activityGroup } : {}),
+    ...(ongoing ? { ongoing: true } : {}),
     title,
     description,
     image,
-    date: formatExperienceDate(startDate, endDate || undefined),
+    date: formatExperienceDate(startDate, endDate || undefined) + (ongoing ? ' ~ 현재' : ''),
     startDate,
     ...(endDate ? { endDate } : {}),
     tags: [...new Set(tags)],
@@ -196,6 +206,7 @@ export async function saveExperience(
             author: '',
             ...(!parsed.quote ? { quote: '' } : {}),
             ...(!parsed.endDate ? { endDate: '' } : {}),
+            ...(!parsed.ongoing ? { ongoing: '' } : {}),
             ...(!parsed.referenceLink ? { referenceLink: '' } : {}),
           },
         },

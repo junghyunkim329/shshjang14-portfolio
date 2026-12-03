@@ -12,7 +12,7 @@ import { DeleteExperienceForm } from './delete-experience-form'
 const initialState: AdminActionState = {}
 const featuredLimit = 3
 
-type ExperienceRow = Pick<Experience, 'id' | 'title' | 'description' | 'template' | 'startDate' | 'endDate' | 'date' | 'tags'>
+type ExperienceRow = Pick<Experience, 'id' | 'title' | 'description' | 'template' | 'startDate' | 'endDate' | 'ongoing' | 'date' | 'tags'>
 
 export function FeaturedExperiencesForm({
   databaseNotice,
@@ -95,7 +95,7 @@ export function FeaturedExperiencesForm({
                       </th>
                       <td className="admin-row-date" role="cell">
                         {experience.startDate
-                          ? [experience.startDate, experience.endDate].filter(Boolean).join(' – ').replaceAll('-', '.')
+                          ? [experience.startDate, experience.ongoing ? '현재' : experience.endDate].filter(Boolean).join(' – ').replaceAll('-', '.')
                           : experience.date}
                       </td>
                       <td className="admin-row-type" role="cell">{getExperienceTemplateLabel(experience.template)}</td>
