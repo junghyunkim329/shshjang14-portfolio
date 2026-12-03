@@ -154,9 +154,6 @@ export function FeaturedExperiencesForm({
               )}
             </div>
           </section>
-          {experiences.length > 0 && (
-            <p className="admin-list-hint">홈에 최대 3개를 표시할 수 있습니다. 선택을 비워 두면 최신 프로젝트가 표시됩니다.</p>
-          )}
           {state.error && <p className="admin-form-message" role="alert">{state.error}</p>}
           {state.success && !dirty && <p className="admin-success-message" role="status">홈 화면 표시 설정을 저장했습니다.</p>}
         </>

@@ -79,6 +79,12 @@ export default async function AdminPage({
 
   return (
     <main className={`admin-page ${showEditor ? 'admin-editor-page' : 'admin-dashboard'}`} id="top">
+      <nav aria-label="관리자 메뉴" className="admin-nav">
+        <Link className="admin-nav-home" href="/admin">관리자</Link>
+        <form action="/admin/logout" method="post">
+          <button className="admin-text-button" type="submit">로그아웃</button>
+        </form>
+      </nav>
       {showEditor ? (
         <div className="admin-editor-shell">
           <header className="admin-editor-header">
@@ -119,11 +125,6 @@ export default async function AdminPage({
             }))}
             selectedIds={selectedIds}
           />
-          <footer className="admin-dashboard-footer">
-            <form action="/admin/logout" method="post">
-              <button className="admin-text-button" type="submit">로그아웃</button>
-            </form>
-          </footer>
         </div>
       )}
     </main>

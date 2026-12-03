@@ -211,13 +211,30 @@
 }
 
 .admin-dashboard {
-  padding: 36px clamp(20px, 4.45vw, 64px);
+  padding: 0 clamp(20px, 4.45vw, 64px) 36px;
   background: var(--admin-bg);
 }
 
+.admin-nav,
 .admin-dashboard-shell {
   max-width: 1440px;
   margin-inline: auto;
+}
+
+.admin-nav {
+  min-height: 54px;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--admin-line);
+}
+
+.admin-nav-home {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 650;
 }
 
 .admin-title-row,
@@ -246,8 +263,7 @@
   border-left: 1px solid #ddd;
 }
 
-.admin-metrics dt,
-.admin-list-hint {
+.admin-metrics dt {
   color: var(--admin-muted);
   font-size: 12px;
 }
@@ -445,16 +461,6 @@
   min-height: 36px;
 }
 
-.admin-list-hint {
-  margin: 9px 0 0;
-}
-
-.admin-dashboard-footer {
-  margin-top: 5px;
-  display: flex;
-  justify-content: flex-end;
-}
-
 .admin-empty {
   margin: 0;
   padding: 44px 20px;
@@ -463,7 +469,7 @@
 }
 
 .admin-editor-page {
-  padding: 32px 24px 56px;
+  padding: 0 24px 56px;
   background: #fff;
 }
 
@@ -744,8 +750,8 @@
     font-size: 29px;
   }
 
-  .admin-dashboard {
-    padding-top: 26px;
+  .admin-nav {
+    margin-bottom: 20px;
   }
 
   .admin-table,
@@ -810,7 +816,7 @@
   }
 
   .admin-editor-page {
-    padding: 24px 18px 38px;
+    padding: 0 18px 38px;
   }
 
   .admin-login-panel {
