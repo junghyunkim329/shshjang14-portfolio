@@ -1,10 +1,15 @@
+.admin-layout {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100svh;
+}
+
 .admin-page {
   --admin-bg: #f8f8f7;
   --admin-line: #e7e7e5;
   --admin-muted: #666662;
   --admin-radius: 8px;
   width: 100%;
-  min-height: 100svh;
   color: var(--ink);
   font-size: 14px;
 }
@@ -56,21 +61,6 @@
 .admin-password-field {
   display: grid;
   gap: 8px;
-}
-
-.admin-password-input {
-  position: relative;
-}
-
-.admin-form .admin-password-input input {
-  padding-right: 50px;
-}
-
-.admin-password-input .admin-icon-button {
-  position: absolute;
-  top: 0;
-  right: 3px;
-  height: 100%;
 }
 
 .admin-page :is(button, input, textarea, select) {

@@ -12,7 +12,6 @@ import {
 } from '@/lib/experiences'
 import { listPublicImagePaths } from '@/lib/public-images'
 import { buildPageMetadata } from '@/lib/portfolio-presentation'
-import './admin.css'
 
 export const metadata: Metadata = {
   ...buildPageMetadata('관리자', '포트폴리오 경험 데이터를 관리합니다.', '/admin'),
@@ -28,27 +27,24 @@ export default async function AdminPage({
 }) {
   if (!(await hasAdminSession())) {
     return (
-      <>
-        <SkipLink />
-        <main className="admin-page admin-login" id="top">
-          <div className="admin-login-panel">
-            <Link className="admin-text-button" href="/">
-              <ArrowLeft size={14} aria-hidden="true" /> 포트폴리오로 돌아가기
-            </Link>
-            <h1>관리자 로그인</h1>
-            <p className="admin-description">
-              경험 데이터를 관리하려면 관리자 비밀번호를 입력하세요.
+      <main className="admin-page admin-login" id="top">
+        <div className="admin-login-panel">
+          <Link className="admin-text-button" href="/">
+            <ArrowLeft size={14} aria-hidden="true" /> 포트폴리오로 돌아가기
+          </Link>
+          <h1>관리자 로그인</h1>
+          <p className="admin-description">
+            경험 데이터를 관리하려면 관리자 비밀번호를 입력하세요.
+          </p>
+          {!isAdminConfigured() && (
+            <p className="admin-notice">
+              서버 환경 변수 <code>ADMIN_PASSWORD</code>와{' '}
+              <code>ADMIN_SESSION_SECRET</code>(32자 이상)을 설정해야 로그인할 수 있습니다.
             </p>
-            {!isAdminConfigured() && (
-              <p className="admin-notice">
-                서버 환경 변수 <code>ADMIN_PASSWORD</code>와{' '}
-                <code>ADMIN_SESSION_SECRET</code>(32자 이상)을 설정해야 로그인할 수 있습니다.
-              </p>
-            )}
-            <AdminLoginForm />
-          </div>
-        </main>
-      </>
+          )}
+          <AdminLoginForm />
+        </div>
+      </main>
     )
   }
 
@@ -82,64 +78,57 @@ export default async function AdminPage({
     .slice(0, 3)
 
   return (
-    <>
-      <SkipLink />
-      <main className={`admin-page ${showEditor ? 'admin-editor-page' : 'admin-dashboard'}`} id="top">
-        {showEditor ? (
-          <div className="admin-editor-shell">
-            <header className="admin-editor-header">
-              <div>
-                <h1>{params.edit ? '경험 수정' : '새 경험'}</h1>
-                <p className="admin-description">
-                  포트폴리오의 경험 섹션에 표시할 정보를 입력하세요. 필수 항목을 모두 채워야 저장할 수 있습니다.
-                </p>
-              </div>
-              <Link className="admin-text-button" href="/admin">
-                <ArrowLeft size={14} aria-hidden="true" /> 목록으로
-              </Link>
-            </header>
-            {databaseNotice ? (
-              <p className="admin-notice" role="alert">{databaseNotice}</p>
-            ) : params.edit && !selectedExperience ? (
-              <p className="admin-notice" role="alert">수정할 경험을 찾을 수 없습니다.</p>
-            ) : (
-              <ExperienceEditor
-                availableImages={availableImages}
-                experience={selectedExperience}
-                key={selectedExperience?.id ?? 'new-experience'}
-              />
-            )}
-          </div>
-        ) : (
-          <div className="admin-dashboard-shell">
-            {params.status === 'saved' && (
-              <p className="admin-success-message" role="status">경험을 저장했습니다.</p>
-            )}
-            {params.status === 'deleted' && (
-              <p className="admin-success-message" role="status">경험을 삭제했습니다.</p>
-            )}
-            <FeaturedExperiencesForm
-              databaseNotice={databaseNotice}
-              experiences={experiences.map(({ id, title, description, template, startDate, endDate, date, tags }) => ({
-                id, title, description, template, startDate, endDate, date, tags,
-              }))}
-              selectedIds={selectedIds}
+    <main className={`admin-page ${showEditor ? 'admin-editor-page' : 'admin-dashboard'}`} id="top">
+      {showEditor ? (
+        <div className="admin-editor-shell">
+          <header className="admin-editor-header">
+            <div>
+              <h1>{params.edit ? '경험 수정' : '새 경험'}</h1>
+              <p className="admin-description">
+                포트폴리오의 경험 섹션에 표시할 정보를 입력하세요. 필수 항목을 모두 채워야 저장할 수 있습니다.
+              </p>
+            </div>
+            <Link className="admin-text-button" href="/admin">
+              <ArrowLeft size={14} aria-hidden="true" /> 목록으로
+            </Link>
+          </header>
+          {databaseNotice ? (
+            <p className="admin-notice" role="alert">{databaseNotice}</p>
+          ) : params.edit && !selectedExperience ? (
+            <p className="admin-notice" role="alert">수정할 경험을 찾을 수 없습니다.</p>
+          ) : (
+            <ExperienceEditor
+              availableImages={availableImages}
+              experience={selectedExperience}
+              key={selectedExperience?.id ?? 'new-experience'}
             />
-            <nav aria-label="관리자 메뉴" className="admin-dashboard-nav">
-              <Link className="admin-text-button" href="/">
-                <ArrowLeft size={14} aria-hidden="true" /> 포트폴리오
-              </Link>
-              <form action="/admin/logout" method="post">
-                <button className="admin-text-button" type="submit">로그아웃</button>
-              </form>
-            </nav>
-          </div>
-        )}
-      </main>
-    </>
+          )}
+        </div>
+      ) : (
+        <div className="admin-dashboard-shell">
+          {params.status === 'saved' && (
+            <p className="admin-success-message" role="status">경험을 저장했습니다.</p>
+          )}
+          {params.status === 'deleted' && (
+            <p className="admin-success-message" role="status">경험을 삭제했습니다.</p>
+          )}
+          <FeaturedExperiencesForm
+            databaseNotice={databaseNotice}
+            experiences={experiences.map(({ id, title, description, template, startDate, endDate, date, tags }) => ({
+              id, title, description, template, startDate, endDate, date, tags,
+            }))}
+            selectedIds={selectedIds}
+          />
+          <nav aria-label="관리자 메뉴" className="admin-dashboard-nav">
+            <Link className="admin-text-button" href="/">
+              <ArrowLeft size={14} aria-hidden="true" /> 포트폴리오
+            </Link>
+            <form action="/admin/logout" method="post">
+              <button className="admin-text-button" type="submit">로그아웃</button>
+            </form>
+          </nav>
+        </div>
+      )}
+    </main>
   )
-}
-
-function SkipLink() {
-  return <a className="skip-link" href="#top">본문으로 건너뛰기</a>
 }
