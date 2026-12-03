@@ -1,4 +1,5 @@
 .admin-page {
+  --admin-shell-gutter: clamp(20px, 4.45vw, 64px);
   --admin-bg: #f8f8f7;
   --admin-line: #e7e7e5;
   --admin-muted: #666662;
@@ -211,19 +212,23 @@
 }
 
 .admin-dashboard {
-  padding: 0 clamp(20px, 4.45vw, 64px) 36px;
+  padding-bottom: 36px;
   background: var(--admin-bg);
 }
 
 .admin-nav,
 .admin-dashboard-shell {
-  max-width: 1440px;
+  width: min(calc(100% - 2 * var(--admin-shell-gutter)), 1440px);
   margin-inline: auto;
+}
+
+.admin-nav-bar {
+  margin-bottom: 28px;
+  background: var(--admin-bg);
 }
 
 .admin-nav {
   min-height: 54px;
-  margin-bottom: 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -473,12 +478,13 @@
 }
 
 .admin-editor-page {
-  padding: 0 24px 56px;
+  --admin-editor-gutter: 24px;
+  padding-bottom: 56px;
   background: #fff;
 }
 
 .admin-editor-shell {
-  width: min(100%, 960px);
+  width: min(calc(100% - 2 * var(--admin-editor-gutter)), 960px);
   margin-inline: auto;
 }
 
@@ -942,16 +948,13 @@ html:has(.experience-editor) {
   position: fixed;
   z-index: 10;
   inset-inline: 0;
-  bottom: max(12px, calc(env(safe-area-inset-bottom) + 6px));
-  width: min(calc(100% - 48px), 960px);
-  margin-inline: auto;
-  padding: 8px 12px;
+  bottom: 0;
+  padding-block: 8px calc(8px + env(safe-area-inset-bottom));
+  padding-inline: max(var(--admin-editor-gutter), calc((100% - 960px) / 2));
   display: grid;
   gap: 8px;
-  border: 1px solid var(--admin-line);
-  border-radius: 14px;
+  border-top: 1px solid var(--admin-line);
   background: #fff;
-  box-shadow: 0 8px 26px rgb(0 0 0 / 10%);
 }
 
 .admin-editor-footer .admin-form-message {
@@ -1003,7 +1006,7 @@ html:has(.experience-editor) {
     font-size: 29px;
   }
 
-  .admin-nav {
+  .admin-nav-bar {
     margin-bottom: 20px;
   }
 
@@ -1069,12 +1072,8 @@ html:has(.experience-editor) {
   }
 
   .admin-editor-page {
-    padding: 0 18px 38px;
-  }
-
-  .admin-editor-footer {
-    width: calc(100% - 36px);
-    padding-inline: 8px;
+    --admin-editor-gutter: 18px;
+    padding-bottom: 38px;
   }
 
   .admin-login-panel {

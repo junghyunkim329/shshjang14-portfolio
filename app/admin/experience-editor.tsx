@@ -42,7 +42,10 @@ const referenceOptions = [
   { value: '', label: '직접 입력' },
 ] as const
 const templateOptions = EXPERIENCE_TEMPLATE_IDS.map((value) => ({ value, label: EXPERIENCE_TEMPLATES[value].label }))
-const activityOptions = EXPERIENCE_ACTIVITY_GROUPS.map((value) => ({ value, label: value }))
+const activityOptions = EXPERIENCE_ACTIVITY_GROUPS.map((value) => ({
+  value,
+  label: value === '교내' ? '대내' : value,
+}))
 const attachmentLabels: Record<ExperienceAttachmentKind, string> = {
   image: '사진/GIF',
   video: '동영상',
