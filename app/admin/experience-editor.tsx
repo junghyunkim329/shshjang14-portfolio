@@ -23,6 +23,7 @@ import {
   type ExperienceAttachmentKind,
 } from '@/lib/experience-attachments'
 import { moveExperienceSection } from '@/lib/experience-sections'
+import { AdminSelect } from './admin-select'
 
 const initialState: AdminActionState = {}
 const maximumCoverImageSize = 5 * 1024 * 1024
@@ -34,6 +35,12 @@ const referencePresets = [
   { title: 'PPT', kind: 'presentation' },
   { title: 'PDF', kind: 'pdf' },
 ] as const
+const referenceOptions = [
+  ...referencePresets.map(({ title }) => ({ value: title, label: title })),
+  { value: '', label: '직접 입력' },
+] as const
+const templateOptions = EXPERIENCE_TEMPLATE_IDS.map((value) => ({ value, label: EXPERIENCE_TEMPLATES[value].label }))
+const activityOptions = EXPERIENCE_ACTIVITY_GROUPS.map((value) => ({ value, label: value }))
 const attachmentLabels: Record<ExperienceAttachmentKind, string> = {
   image: '사진/GIF',
   video: '동영상',
@@ -315,21 +322,14 @@ export function ExperienceEditor({
             <span>한 줄 설명 <RequiredMark /></span>
             <textarea defaultValue={experience?.description} name="description" required rows={1} />
           </label>
-          <label>
-            <span>활동 구분 {(!experience || experience.activityGroup) && <RequiredMark />}</span>
-            <select name="activityGroup" defaultValue={experience?.activityGroup ?? ''} required={!experience || Boolean(experience.activityGroup)}>
-              <option value="">선택</option>
-              {EXPERIENCE_ACTIVITY_GROUPS.map((group) => <option key={group}>{group}</option>)}
-            </select>
-          </label>
-          <label>
-            <span>경험 유형 <RequiredMark /></span>
-            <select name="template" onChange={(event) => selectTemplate(event.currentTarget.value as ExperienceTemplateId)} value={template} required>
-              {EXPERIENCE_TEMPLATE_IDS.map((templateId) => (
-                <option key={templateId} value={templateId}>{EXPERIENCE_TEMPLATES[templateId].label}</option>
-              ))}
-            </select>
-          </label>
+          <div className="admin-select-field">
+            <label htmlFor="admin-activity-group"><span>활동 구분 {(!experience || experience.activityGroup) && <RequiredMark />}</span></label>
+            <AdminSelect id="admin-activity-group" name="activityGroup" defaultValue={experience?.activityGroup ?? null} options={activityOptions} required={!experience || Boolean(experience.activityGroup)} />
+          </div>
+          <div className="admin-select-field">
+            <label htmlFor="admin-experience-template"><span>경험 유형 <RequiredMark /></span></label>
+            <AdminSelect id="admin-experience-template" name="template" onValueChange={(value) => { if (value) selectTemplate(value) }} options={templateOptions} value={template} required />
+          </div>
           <label>
             <span>시작일 <RequiredMark /></span>
             <input
@@ -585,15 +585,12 @@ export function ExperienceEditor({
           return (
             <div className="admin-reference-row" key={attachment.key}>
               <div className="admin-reference-kind">
-                <select aria-label={`참고 자료 ${index + 1} 유형`} value={preset?.title ?? ''} onChange={(event) => {
-                  const choice = referencePresets.find(({ title }) => title === event.currentTarget.value)
+                <AdminSelect aria-label={`참고 자료 ${index + 1} 유형`} value={preset?.title ?? ''} options={referenceOptions} onValueChange={(value) => {
+                  const choice = referencePresets.find(({ title }) => title === value)
                   setAttachments((current) => current.map((item) =>
                     item.key === attachment.key ? { ...item, ...(choice ?? { title: '' }) } : item,
                   ))
-                }}>
-                  {referencePresets.map(({ title }) => <option key={title}>{title}</option>)}
-                  <option value="">직접 입력</option>
-                </select>
+                }} />
                 {!preset && <input aria-label={`참고 자료 ${index + 1} 이름`} onChange={(event) => updateAttachment(attachment.key, 'title', event.currentTarget.value)} placeholder="자료 이름" required value={attachment.title} />}
               </div>
               <input
