@@ -345,7 +345,7 @@ export function ExperienceEditor({
               <input defaultValue={toDateInputValue(experience?.endDate)} disabled={ongoing} id="admin-end-date" name="endDate" type="date" />
               <label className="admin-ongoing">
                 <input checked={ongoing} name="ongoing" onChange={(event) => setOngoing(event.currentTarget.checked)} type="checkbox" value="1" />
-                현재 활동 중
+                  <span>현재 활동 중</span>
               </label>
             </div>
           </div>

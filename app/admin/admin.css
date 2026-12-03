@@ -632,7 +632,6 @@
 .admin-end-date {
   display: grid;
   gap: 7px;
-  container-type: inline-size;
 }
 
 .admin-end-date > div {
@@ -646,13 +645,16 @@
 }
 
 .admin-form .admin-end-date input[type='date'] {
+  max-width: 100%;
+  min-width: 0;
   min-height: 39px;
-  padding-inline: 3px;
+  padding-inline: 3px 0;
   border: 0;
 }
 
 .admin-form .admin-ongoing {
-  display: flex;
+  display: grid;
+  grid-template-columns: 15px max-content;
   align-items: center;
   gap: 5px;
   white-space: nowrap;
@@ -661,28 +663,17 @@
   font-weight: 400;
 }
 
+.admin-form .admin-ongoing > span:first-of-type {
+  font-weight: inherit;
+}
+
 .admin-form .admin-ongoing input {
   width: 15px;
   height: 15px;
   min-height: 0;
   padding: 0;
-  flex: 0 0 15px;
   appearance: auto;
   accent-color: var(--ink);
-}
-
-@container (max-width: 340px) {
-  .admin-end-date > div {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 0;
-    padding-bottom: 6px;
-  }
-
-  .admin-form .admin-ongoing {
-    justify-self: end;
-    padding: 4px 3px;
-    white-space: normal;
-  }
 }
 
 .admin-required {
