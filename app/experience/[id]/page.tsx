@@ -1,3 +1,4 @@
+import { PenLine } from 'lucide-react'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -53,13 +54,8 @@ export default async function ExperienceDetail({
             {getExperienceTemplateLabel(experience.template)} · {experience.date}
           </p>
           <h1>{experience.title}</h1>
-          {canEdit && (
-            <Link
-              className="admin-secondary-button article-edit-button"
-              href={`/admin?edit=${encodeURIComponent(experience.id)}`}
-            >
-              게시글 수정
-            </Link>
+          {experience.description && (
+            <p className="article-description">{experience.description}</p>
           )}
         </header>
         <div className="article-image-frame">
@@ -143,6 +139,15 @@ export default async function ExperienceDetail({
           )}
           {experience.quote && <blockquote>“{experience.quote}”</blockquote>}
         </div>
+        {canEdit && (
+          <Link
+            aria-label="게시글 수정"
+            className="article-edit-button"
+            href={`/admin?edit=${encodeURIComponent(experience.id)}`}
+          >
+            <PenLine aria-hidden="true" size={20} />
+          </Link>
+        )}
       </main>
       <SiteFooter />
     </>

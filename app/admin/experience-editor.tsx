@@ -324,7 +324,7 @@ export function ExperienceEditor({
           </label>
           <label className="admin-field-wide">
             <span>한 줄 설명 <RequiredMark /></span>
-            <textarea defaultValue={experience?.description} name="description" required rows={1} />
+            <input defaultValue={experience?.description?.replace(/[\r\n]+/g, ' ')} name="description" required />
           </label>
           <div className="admin-select-field">
             <label htmlFor="admin-activity-group"><span>활동 구분 {(!experience || experience.activityGroup) && <RequiredMark />}</span></label>

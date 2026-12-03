@@ -83,9 +83,14 @@ export default async function AdminPage({
       <div className="admin-nav-bar">
         <nav aria-label="관리자 메뉴" className="admin-nav">
           <Link className="admin-nav-home" href="/admin">관리자</Link>
-          <form action="/admin/logout" method="post">
-            <button className="admin-text-button" type="submit">로그아웃</button>
-          </form>
+          <div className="admin-nav-actions">
+            <Link className="admin-text-button" href="/">
+              <ArrowLeft size={14} aria-hidden="true" /> 홈
+            </Link>
+            <form action="/admin/logout" method="post">
+              <button className="admin-text-button" type="submit">로그아웃</button>
+            </form>
+          </div>
         </nav>
       </div>
       {showEditor ? (

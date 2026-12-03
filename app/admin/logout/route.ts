@@ -15,7 +15,7 @@ export function POST(request: Request) {
     return new Response(null, { status: 403 })
   }
 
-  const headers = new Headers({ 'Cache-Control': 'no-store', Location: '/admin' })
+  const headers = new Headers({ 'Cache-Control': 'no-store', Location: '/' })
   const secure = process.env.NODE_ENV === 'production'
   // Next's cookie store deduplicates by name, so append each path independently.
   for (const path of ['/', '/admin']) {
