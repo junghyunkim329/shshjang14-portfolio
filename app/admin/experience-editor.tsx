@@ -404,10 +404,6 @@ export function ExperienceEditor({
             <span className="admin-field-hint" role="status">대표 이미지 업로드 중... {uploadProgress}%</span>
           )}
           {uploadError && <span className="admin-image-upload-error" role="alert">{uploadError}</span>}
-          <details className="admin-optional-fields" open={showCoverPreview || undefined}>
-            <summary>대표 이미지 URL 직접 입력</summary>
-            <input aria-label="대표 이미지 URL" onChange={(event) => setImage(event.currentTarget.value)} placeholder="https://... 또는 /image.jpg" value={image} />
-          </details>
           {showCoverPreview && (
             <img className="admin-image-preview" src={image} alt="경험 사진 미리보기" referrerPolicy="no-referrer" />
           )}

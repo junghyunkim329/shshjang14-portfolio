@@ -884,14 +884,6 @@
   grid-template-columns: var(--reference-type-width) minmax(0, 1fr) minmax(0, 1.5fr) auto;
 }
 
-.admin-optional-fields > summary {
-  width: fit-content;
-  margin-bottom: 6px;
-  color: var(--admin-muted);
-  font-size: 12px;
-  cursor: pointer;
-}
-
 .admin-media-row :is(img, video) {
   width: 72px;
   aspect-ratio: 1;
