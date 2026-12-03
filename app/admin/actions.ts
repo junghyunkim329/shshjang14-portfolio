@@ -16,7 +16,13 @@ import {
   type Experience,
 } from '@/lib/experiences'
 import { isExperienceActivityGroup, isExperienceTemplateId } from '@/lib/experience-templates'
-import { parseExperienceAttachments } from '@/lib/experience-attachments'
+import {
+  getLegacyReferenceAttachment,
+  MAX_EXPERIENCE_ATTACHMENTS,
+  MAX_MIGRATED_EXPERIENCE_ATTACHMENTS,
+  normalizeExperienceAttachments,
+  parseExperienceAttachments,
+} from '@/lib/experience-attachments'
 import { registerAdminLoginAttempt } from '@/lib/admin-login-rate-limit'
 import {
   formatExperienceDate,
@@ -31,15 +37,6 @@ export type AdminActionState = {
 function getText(formData: FormData, key: string) {
   const value = formData.get(key)
   return typeof value === 'string' ? value.trim() : ''
-}
-
-function isHttpsUrl(value: string) {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:'
-  } catch {
-    return false
-  }
 }
 
 export async function loginAdmin(
@@ -80,8 +77,6 @@ function parseExperience(formData: FormData): Experience | string {
   const image = getText(formData, 'image')
   const startDate = getText(formData, 'startDate')
   const endDate = getText(formData, 'endDate')
-  const referenceLink = getText(formData, 'referenceLink')
-  const quote = getText(formData, 'quote')
   const tags = getText(formData, 'tags')
     .split(',')
     .map((tag) => tag.trim())
@@ -92,6 +87,7 @@ function parseExperience(formData: FormData): Experience | string {
     formData.getAll('attachmentKind'),
     formData.getAll('attachmentTitle'),
     formData.getAll('attachmentUrl'),
+    MAX_MIGRATED_EXPERIENCE_ATTACHMENTS,
   )
 
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
@@ -133,9 +129,6 @@ function parseExperience(formData: FormData): Experience | string {
   ) {
     return '이미지는 https:// 또는 / 로 시작하는 주소를 입력해주세요.'
   }
-  if (referenceLink && !isHttpsUrl(referenceLink)) {
-    return '참고 링크는 https://로 시작하는 주소를 입력해주세요.'
-  }
 
   const sections = headings.map((heading, index) => ({
     heading: typeof heading === 'string' ? heading.trim() : '',
@@ -157,10 +150,8 @@ function parseExperience(formData: FormData): Experience | string {
     startDate,
     ...(endDate ? { endDate } : {}),
     tags: [...new Set(tags)],
-    ...(referenceLink ? { referenceLink } : {}),
     attachments,
     sections,
-    ...(quote ? { quote } : {}),
   }
 }
 
@@ -190,6 +181,10 @@ export async function saveExperience(
     if (originalId && !existing) {
       return { error: '수정할 경험을 찾을 수 없습니다.' }
     }
+    if (parsed.attachments.length > MAX_EXPERIENCE_ATTACHMENTS &&
+        parsed.attachments.length > normalizeExperienceAttachments(existing?.attachments, existing?.referenceLink).length) {
+      return { error: `첨부 자료는 최대 ${MAX_EXPERIENCE_ATTACHMENTS}개까지 등록할 수 있습니다.` }
+    }
 
     const duplicate = await collection.findOne({
       id: parsed.id,
@@ -204,10 +199,9 @@ export async function saveExperience(
           $set: parsed,
           $unset: {
             author: '',
-            ...(!parsed.quote ? { quote: '' } : {}),
             ...(!parsed.endDate ? { endDate: '' } : {}),
             ...(!parsed.ongoing ? { ongoing: '' } : {}),
-            ...(!parsed.referenceLink ? { referenceLink: '' } : {}),
+            ...(getLegacyReferenceAttachment(existing.referenceLink) ? { referenceLink: '' } : {}),
           },
         },
       )

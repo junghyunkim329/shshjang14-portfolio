@@ -577,23 +577,6 @@ main {
   letter-spacing: -0.06em;
   margin: 115px -100px 130px;
 }
-.article-reference-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 11px 16px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--ink);
-  font-size: 15px;
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease;
-}
-.article-reference-link:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-muted);
-}
 .site-footer {
   border-top: 1px solid #ddd;
   padding: 54px 0;

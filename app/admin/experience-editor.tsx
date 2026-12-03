@@ -629,19 +629,6 @@ export function ExperienceEditor({
         >
           <Plus size={14} aria-hidden="true" /> 참고 자료 추가
         </button>
-        <details className="admin-optional-fields" open={Boolean(experience?.referenceLink || experience?.quote) || undefined}>
-          <summary>대표 참고 링크 및 인용 문구</summary>
-          <div className="admin-form-grid">
-            <label>
-              대표 참고 링크 (선택)
-              <input defaultValue={experience?.referenceLink} name="referenceLink" placeholder="https://..." type="url" />
-            </label>
-            <label>
-              인용 문구 (선택)
-              <textarea defaultValue={experience?.quote} name="quote" rows={2} />
-            </label>
-          </div>
-        </details>
       </section>
 
       {state.error && <p className="admin-form-message" role="alert">{state.error}</p>}

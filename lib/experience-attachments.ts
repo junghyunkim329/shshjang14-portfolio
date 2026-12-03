@@ -1,4 +1,5 @@
 export const MAX_EXPERIENCE_ATTACHMENTS = 10
+export const MAX_MIGRATED_EXPERIENCE_ATTACHMENTS = MAX_EXPERIENCE_ATTACHMENTS + 1
 
 export const EXPERIENCE_ATTACHMENT_KINDS = [
   'image',
@@ -92,12 +93,13 @@ export function parseExperienceAttachments(
   kinds: unknown[],
   titles: unknown[],
   urls: unknown[],
+  maximum = MAX_EXPERIENCE_ATTACHMENTS,
 ): ExperienceAttachment[] | string {
   if (kinds.length !== titles.length || kinds.length !== urls.length) {
     return '첨부 자료 정보가 올바르지 않습니다.'
   }
-  if (kinds.length > MAX_EXPERIENCE_ATTACHMENTS) {
-    return `첨부 자료는 최대 ${MAX_EXPERIENCE_ATTACHMENTS}개까지 등록할 수 있습니다.`
+  if (kinds.length > maximum) {
+    return `첨부 자료는 최대 ${maximum}개까지 등록할 수 있습니다.`
   }
 
   const attachments: ExperienceAttachment[] = []
@@ -127,11 +129,10 @@ export function parseExperienceAttachments(
 
 export function normalizeExperienceAttachments(
   value: unknown,
+  referenceLink?: string,
 ): ExperienceAttachment[] {
-  if (!Array.isArray(value)) return []
-
-  return value
-    .slice(0, MAX_EXPERIENCE_ATTACHMENTS)
+  const attachments = (Array.isArray(value) ? value : [])
+    .slice(0, MAX_MIGRATED_EXPERIENCE_ATTACHMENTS)
     .flatMap((item) => {
       if (!item || typeof item !== 'object') return []
       const candidate = item as Record<string, unknown>
@@ -142,4 +143,27 @@ export function normalizeExperienceAttachments(
       )
       return typeof parsed === 'string' ? [] : parsed
     })
+
+  const legacyReference = getLegacyReferenceAttachment(referenceLink)
+  if (
+    legacyReference &&
+    attachments.length < MAX_MIGRATED_EXPERIENCE_ATTACHMENTS &&
+    !attachments.some((attachment) => new URL(attachment.url).href === new URL(legacyReference.url).href)
+  ) {
+    attachments.push(legacyReference)
+  }
+  return attachments
+}
+
+export function getLegacyReferenceAttachment(referenceLink?: string): ExperienceAttachment | null {
+  const url = referenceLink?.trim()
+  if (!url || !isHttpsUrl(url)) return null
+
+  const { hostname, pathname } = new URL(url)
+  if (pathname.toLowerCase().endsWith('.pdf')) return { kind: 'pdf', title: 'PDF', url }
+  if (hostname === 'github.com') return { kind: 'link', title: 'GitHub', url }
+  if (hostname === 'notion.so' || hostname.endsWith('.notion.so') || hostname.endsWith('.notion.site')) {
+    return { kind: 'link', title: 'Notion', url }
+  }
+  return { kind: 'link', title: hostname, url }
 }

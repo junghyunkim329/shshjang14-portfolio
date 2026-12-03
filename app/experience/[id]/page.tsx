@@ -144,16 +144,6 @@ export default async function ExperienceDetail({
             </section>
           )}
           {experience.quote && <blockquote>“{experience.quote}”</blockquote>}
-          {experience.referenceLink && (
-            <a
-              className="article-reference-link"
-              href={experience.referenceLink}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              참고 링크 보기 ↗
-            </a>
-          )}
         </div>
       </main>
       <SiteFooter />

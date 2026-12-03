@@ -21,7 +21,6 @@ export type Experience = {
   startDate?: string
   endDate?: string
   tags: string[]
-  referenceLink?: string
   attachments: ExperienceAttachment[]
   sections: { heading: string; body: string }[]
   quote?: string
@@ -32,6 +31,7 @@ type StoredExperience = Omit<
   'attachments' | 'tags' | 'template'
 > & {
   attachments?: unknown
+  referenceLink?: string
   tags?: string[]
   template?: ExperienceTemplateId
   author?: string
@@ -66,6 +66,7 @@ export async function getPortfolioDatabase() {
 function normalizeExperience({
   _id,
   author: _author,
+  referenceLink,
   ...experience
 }: StoredExperience & { _id: unknown }): Experience {
   const id = String(experience.id ?? _id)
@@ -76,7 +77,7 @@ function normalizeExperience({
     template:
       template && isExperienceTemplateId(template) ? template : 'project',
     tags: experience.tags?.length ? experience.tags : ['기타'],
-    attachments: normalizeExperienceAttachments(experience.attachments),
+    attachments: normalizeExperienceAttachments(experience.attachments, referenceLink),
   }
 }
 

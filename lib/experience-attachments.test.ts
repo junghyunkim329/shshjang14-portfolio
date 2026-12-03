@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
   getDirectUploadRule,
   getDirectUploadRuleFromPathname,
+  MAX_EXPERIENCE_ATTACHMENTS,
   normalizeExperienceAttachments,
   parseExperienceAttachments,
 } from './experience-attachments.ts'
@@ -44,6 +45,24 @@ test('사진, GIF, MP4, WebM에 맞는 직접 업로드 규칙을 반환한다',
     getDirectUploadRuleFromPathname('experience-media/file.pdf'),
     undefined,
   )
+})
+
+test('기존 대표 링크를 참고 자료로 합치고 이미 있는 링크는 중복하지 않는다', () => {
+  const url = 'https://github.com/example/project'
+  const saved = [{ kind: 'link', title: '프로젝트 저장소', url }]
+  assert.deepEqual(normalizeExperienceAttachments([], url), [{ kind: 'link', title: 'GitHub', url }])
+  assert.deepEqual(normalizeExperienceAttachments(saved, url), saved)
+  assert.deepEqual(normalizeExperienceAttachments(saved, 'javascript:alert(1)'), saved)
+})
+
+test('첨부 한도를 채운 기존 경험도 대표 링크와 이미 등록한 자료를 모두 유지한다', () => {
+  const saved = Array.from({ length: MAX_EXPERIENCE_ATTACHMENTS }, (_, index) => ({
+    kind: 'link', title: `자료 ${index}`, url: `https://example.com/${index}`,
+  }))
+  const merged = normalizeExperienceAttachments(saved, 'https://example.com/guide.pdf')
+  assert.deepEqual(merged.slice(0, MAX_EXPERIENCE_ATTACHMENTS), saved)
+  assert.deepEqual(merged.at(-1), { kind: 'pdf', title: 'PDF', url: 'https://example.com/guide.pdf' })
+  assert.deepEqual(normalizeExperienceAttachments(merged), merged)
 })
 
 test('업로드 자료와 PDF, PPT 링크를 저장 가능한 첨부 자료로 만든다', () => {
