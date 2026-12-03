@@ -331,20 +331,11 @@ export function ExperienceEditor({
 
       <section className="admin-editor-section" aria-labelledby="admin-cover-title">
         <header>
-          <h2 id="admin-cover-title">대표 이미지</h2>
+          <h2 id="admin-cover-title">미디어</h2>
           <p>목록 카드의 썸네일과 상세 페이지 상단에 표시됩니다.</p>
         </header>
+        <p className="admin-cover-label">대표 이미지 <RequiredMark /></p>
         <div className="admin-cover-field">
-          <label>
-            <span>대표 이미지 URL <RequiredMark /></span>
-            <input
-              onChange={(event) => setImage(event.currentTarget.value)}
-              name="image"
-              placeholder="https://... 또는 /image.jpg"
-              required
-              value={image}
-            />
-          </label>
           {availableImages.length > 0 && (
             <fieldset className="admin-public-image-picker">
               <legend>기존 이미지에서 선택</legend>
@@ -386,6 +377,16 @@ export function ExperienceEditor({
             <span className="admin-field-hint" role="status">대표 이미지 업로드 중... {uploadProgress}%</span>
           )}
           {uploadError && <span className="admin-image-upload-error" role="alert">{uploadError}</span>}
+          <label>
+            대표 이미지 URL
+            <input
+              onChange={(event) => setImage(event.currentTarget.value)}
+              name="image"
+              placeholder="https://... 또는 /image.jpg"
+              required
+              value={image}
+            />
+          </label>
           {showCoverPreview && (
             <img className="admin-image-preview" src={image} alt="경험 사진 미리보기" referrerPolicy="no-referrer" />
           )}

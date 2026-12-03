@@ -82,20 +82,20 @@ export default async function AdminPage({
       {showEditor ? (
         <div className="admin-editor-shell">
           <header className="admin-editor-header">
-            <div>
-              <h1>{params.edit ? '경험 수정' : '새 경험'}</h1>
-              <p className="admin-description">
-                포트폴리오의 경험 섹션에 표시할 정보를 입력하세요. 필수 항목을 모두 채워야 저장할 수 있습니다.
-              </p>
-            </div>
-            <Link className="admin-text-button" href="/admin">
-              <ArrowLeft size={14} aria-hidden="true" /> 목록으로
-            </Link>
+            <h1>{params.edit ? '경험 수정' : '새 경험'}</h1>
+            <p className="admin-description">
+              포트폴리오의 경험 섹션에 표시될 정보를 입력하세요. 필수 항목을 모두 채워야 저장할 수 있습니다.
+            </p>
           </header>
-          {databaseNotice ? (
-            <p className="admin-notice" role="alert">{databaseNotice}</p>
-          ) : params.edit && !selectedExperience ? (
-            <p className="admin-notice" role="alert">수정할 경험을 찾을 수 없습니다.</p>
+          {databaseNotice || (params.edit && !selectedExperience) ? (
+            <>
+              <p className="admin-notice" role="alert">
+                {databaseNotice || '수정할 경험을 찾을 수 없습니다.'}
+              </p>
+              <Link className="admin-text-button" href="/admin">
+                <ArrowLeft size={14} aria-hidden="true" /> 목록으로
+              </Link>
+            </>
           ) : (
             <ExperienceEditor
               availableImages={availableImages}
@@ -119,14 +119,11 @@ export default async function AdminPage({
             }))}
             selectedIds={selectedIds}
           />
-          <nav aria-label="관리자 메뉴" className="admin-dashboard-nav">
-            <Link className="admin-text-button" href="/">
-              <ArrowLeft size={14} aria-hidden="true" /> 포트폴리오
-            </Link>
+          <footer className="admin-dashboard-footer">
             <form action="/admin/logout" method="post">
               <button className="admin-text-button" type="submit">로그아웃</button>
             </form>
-          </nav>
+          </footer>
         </div>
       )}
     </main>
