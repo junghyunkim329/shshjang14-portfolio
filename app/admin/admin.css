@@ -1,5 +1,6 @@
 .admin-page {
   --admin-shell-gutter: clamp(20px, 4.45vw, 64px);
+  --admin-shell-max-width: 1440px;
   --admin-bg: #f8f8f7;
   --admin-line: #e7e7e5;
   --admin-muted: #666662;
@@ -217,8 +218,9 @@
 }
 
 .admin-nav,
-.admin-dashboard-shell {
-  width: min(calc(100% - 2 * var(--admin-shell-gutter)), 1440px);
+.admin-dashboard-shell,
+.admin-editor-shell {
+  width: min(calc(100% - 2 * var(--admin-shell-gutter)), var(--admin-shell-max-width));
   margin-inline: auto;
 }
 
@@ -478,14 +480,8 @@
 }
 
 .admin-editor-page {
-  --admin-editor-gutter: 24px;
   padding-bottom: 56px;
   background: #fff;
-}
-
-.admin-editor-shell {
-  width: min(calc(100% - 2 * var(--admin-editor-gutter)), 960px);
-  margin-inline: auto;
 }
 
 .admin-editor-header {
@@ -950,7 +946,7 @@ html:has(.experience-editor) {
   inset-inline: 0;
   bottom: 0;
   padding-block: 8px calc(8px + env(safe-area-inset-bottom));
-  padding-inline: max(var(--admin-editor-gutter), calc((100% - 960px) / 2));
+  padding-inline: max(var(--admin-shell-gutter), calc((100% - var(--admin-shell-max-width)) / 2));
   display: grid;
   gap: 8px;
   border-top: 1px solid var(--admin-line);
@@ -1072,7 +1068,6 @@ html:has(.experience-editor) {
   }
 
   .admin-editor-page {
-    --admin-editor-gutter: 18px;
     padding-bottom: 38px;
   }
 
