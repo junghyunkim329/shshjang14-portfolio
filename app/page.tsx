@@ -51,15 +51,91 @@ export default async function Home() {
             </div>
           </div>
         </section>
-        <section className="interests">
-          {/* <h2>Interests and hobbies</h2>
-          <p className="section-lede">
-            A little section to round out the professional purpose of this
-            webpage. Who&apos;s the person behind it, really? What do they
-            like—and what are they like? Sections like this can go a little bit
-            longer because it&apos;s nice to learn more about what makes someone
-            tick.
-          </p> */}
+        <section className="interests resume" aria-label="주요 활동">
+          <div className="resume-content">
+            <section className="resume-group">
+              <h2>수상</h2>
+              <ul>
+                <li>2025년도 조선 해운 빅데이터 활용 아이디어 공모전 우수상</li>
+              </ul>
+            </section>
+            <section className="resume-group">
+              <h2>자격증</h2>
+              <ul>
+                <li>코딩능력마스터 2급(엔트리)</li>
+                <li>네트워크관리사 2급</li>
+              </ul>
+            </section>
+            <section className="resume-group">
+              <h2>활동</h2>
+              <ul>
+                <li>
+                  <a
+                    href="https://www.facebook.com/HackingTeamSCP/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    중부대학교 정보보안 동아리 S.C.P
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.facebook.com/groups/190003711036007?locale=ko_KR"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    대학정보보호동아리 KUCIS
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.instagram.com/cca_auth/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    전국사이버보안동아리연합 CCA
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.instagram.com/incognito.conference/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    대학생 보안 컨퍼런스 INC0GNITO
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://hspace.io/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    보안 커뮤니티 HSPACE
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://likelion.university/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    멋쟁이사자처럼 대학 13기 아기사자 수료
+                  </a>
+                </li>
+              </ul>
+            </section>
+            <section className="resume-group">
+              <h2>경력</h2>
+              <ul>
+                <li>2026 S.C.P 홍보부장</li>
+                <li>2026 INCOGNITO FESTIVAL 릴레이 프로젝트 발표</li>
+                <li>2026 제7회 JBU-CTF 문제 출제 및 운영</li>
+                <li>2026 OWASP KOREA DAY 커뮤니티 세션 발표</li>
+              </ul>
+            </section>
+          </div>
+          <h2 className="resume-projects-title">주요 프로젝트</h2>
           {experiences.length ? (
             <div className="card-grid">
               {experiences.map((experience) => (
