@@ -14,6 +14,7 @@ export type Experience = {
   template: ExperienceTemplateId
   activityGroup?: ExperienceActivityGroup
   ongoing?: boolean
+  published?: boolean
   title: string
   description: string
   image: string
@@ -74,6 +75,7 @@ function normalizeExperience({
   return {
     ...experience,
     id,
+    published: experience.published === undefined || experience.published === true,
     template:
       template && isExperienceTemplateId(template) ? template : 'project',
     tags: experience.tags?.length ? experience.tags : ['기타'],
@@ -88,7 +90,7 @@ export async function getExperiences() {
     const docs = await (await client)
       .db('today-record')
       .collection<StoredExperience>('experiences')
-      .find({})
+      .find({ $or: [{ published: true }, { published: { $exists: false } }] })
       .sort({ startDate: -1, date: -1 })
       .toArray()
     return docs.map(normalizeExperience)

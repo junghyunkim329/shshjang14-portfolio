@@ -12,7 +12,7 @@ import { DeleteExperienceForm } from './delete-experience-form'
 const initialState: AdminActionState = {}
 const featuredLimit = 3
 
-type ExperienceRow = Pick<Experience, 'id' | 'title' | 'description' | 'template' | 'startDate' | 'endDate' | 'ongoing' | 'date' | 'tags'>
+type ExperienceRow = Pick<Experience, 'id' | 'title' | 'description' | 'template' | 'startDate' | 'endDate' | 'ongoing' | 'published' | 'date' | 'tags'>
 
 export function FeaturedExperiencesForm({
   databaseNotice,
@@ -33,7 +33,7 @@ export function FeaturedExperiencesForm({
   }, [router, state])
 
   const selected = (draftIds ?? selectedIds)
-    .filter((id) => experiences.some((experience) => experience.id === id))
+    .filter((id) => experiences.some((experience) => experience.id === id && experience.published))
   const dirty = selected.length !== selectedIds.length ||
     selected.some((id, index) => id !== selectedIds[index])
   const query = search.trim().toLowerCase()
@@ -57,7 +57,7 @@ export function FeaturedExperiencesForm({
       ) : (
         <>
           <dl className="admin-metrics">
-            <div><dt>게시 중</dt><dd>{experiences.length}/{experiences.length}</dd></div>
+            <div><dt>게시 중</dt><dd>{experiences.filter((experience) => experience.published).length}/{experiences.length}</dd></div>
             <div><dt>홈 표시</dt><dd>{selected.length}/{featuredLimit}</dd></div>
           </dl>
           <section aria-label="등록된 경험" className="admin-list">
@@ -99,13 +99,17 @@ export function FeaturedExperiencesForm({
                           : experience.date}
                       </td>
                       <td className="admin-row-type" role="cell">{getExperienceTemplateLabel(experience.template)}</td>
-                      <td className="admin-row-status" role="cell"><span className="admin-published">게시됨</span></td>
+                      <td className="admin-row-status" role="cell">
+                        <span className="admin-published" data-private={!experience.published || undefined}>
+                          {experience.published ? '게시됨' : '비공개'}
+                        </span>
+                      </td>
                       <td className="admin-home-column" role="cell">
                         <label className="admin-home-check">
                           <input
                             aria-label={`${experience.title} 홈에 표시`}
                             checked={isSelected}
-                            disabled={pending || (!isSelected && selected.length >= featuredLimit)}
+                            disabled={!experience.published || pending || (!isSelected && selected.length >= featuredLimit)}
                             onChange={() => {
                               setDraftIds(isSelected
                                 ? selected.filter((id) => id !== experience.id)

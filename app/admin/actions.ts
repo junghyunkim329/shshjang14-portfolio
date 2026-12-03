@@ -10,7 +10,7 @@ import {
   verifyAdminPassword,
 } from '@/lib/admin-auth'
 import {
-  getDatabaseExperiences,
+  getExperiences,
   getExperienceCollection,
   saveHomepageFeaturedExperienceIds,
   type Experience,
@@ -71,6 +71,7 @@ function parseExperience(formData: FormData): Experience | string {
   const activityGroup = getText(formData, 'activityGroup')
   const ongoing = getText(formData, 'ongoing')
   const title = getText(formData, 'title')
+  const published = getText(formData, 'published')
   const description = getText(formData, 'description')
   const image = getText(formData, 'image')
   const startDate = getText(formData, 'startDate')
@@ -99,6 +100,9 @@ function parseExperience(formData: FormData): Experience | string {
   if (typeof attachments === 'string') return attachments
   if (!title || !description || !image) {
     return '모든 필수 항목을 입력해주세요.'
+  }
+  if (published !== '0' && published !== '1') {
+    return '게시 여부를 선택해주세요.'
   }
   if (!isValidDateInput(startDate)) {
     return '올바른 시작 날짜를 선택해주세요.'
@@ -138,6 +142,7 @@ function parseExperience(formData: FormData): Experience | string {
     ...(isExperienceActivityGroup(activityGroup) ? { activityGroup } : {}),
     ...(ongoing ? { ongoing: true } : {}),
     title,
+    published: published === '1',
     description,
     image,
     date: formatExperienceDate(startDate, endDate || undefined) + (ongoing ? ' ~ 현재' : ''),
@@ -253,7 +258,7 @@ export async function saveFeaturedExperiences(
   }
 
   try {
-    const experiences = await getDatabaseExperiences()
+    const experiences = await getExperiences()
     if (ids.some((id) => !experiences.some((experience) => experience.id === id))) {
       return { error: '목록에서 경험을 다시 선택해주세요.' }
     }

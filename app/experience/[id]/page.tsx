@@ -5,7 +5,7 @@ import { ExperienceBackButton } from '@/components/experience-back-button'
 import { PortfolioImage } from '@/components/portfolio-image'
 import { SiteFooter, SiteHeader } from '@/components/site-header'
 import { hasAdminSession } from '@/lib/admin-auth'
-import { getExperience, getExperiences } from '@/lib/experiences'
+import { getExperience } from '@/lib/experiences'
 import { getExperienceTemplateLabel } from '@/lib/experience-templates'
 import {
   buildExperienceMetadata,
@@ -14,9 +14,7 @@ import {
   getExperienceImageAlt,
 } from '@/lib/portfolio-presentation'
 
-export async function generateStaticParams() {
-  return (await getExperiences()).map(({ id }) => ({ id }))
-}
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({
   params,

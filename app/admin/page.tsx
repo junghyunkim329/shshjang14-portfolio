@@ -75,7 +75,7 @@ export default async function AdminPage({
 
   const selectedExperience = experiences.find((experience) => experience.id === params.edit) ?? null
   const selectedIds = featuredIds
-    .filter((id) => experiences.some((experience) => experience.id === id))
+    .filter((id) => experiences.some((experience) => experience.id === id && experience.published))
     .slice(0, 3)
 
   return (
@@ -123,8 +123,8 @@ export default async function AdminPage({
           )}
           <FeaturedExperiencesForm
             databaseNotice={databaseNotice}
-            experiences={experiences.map(({ id, title, description, template, startDate, endDate, ongoing, date, tags }) => ({
-              id, title, description, template, startDate, endDate, ongoing, date, tags,
+            experiences={experiences.map(({ id, title, description, template, startDate, endDate, ongoing, published, date, tags }) => ({
+              id, title, description, template, startDate, endDate, ongoing, published, date, tags,
             }))}
             selectedIds={selectedIds}
           />
