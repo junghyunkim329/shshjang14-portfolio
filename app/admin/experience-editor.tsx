@@ -360,18 +360,18 @@ export function ExperienceEditor({
               <input name="tags" onChange={(event) => setTagInput(event.currentTarget.value)} placeholder="예: 정보 보안, 해킹" required value={tagInput} />
             </label>
             {availableTags.length > 0 && (
-              <div aria-label="기존 태그 추가" className="admin-tag-options" role="group">
+              <div aria-label="기존 태그 선택" className="admin-tag-options" role="group">
                 {availableTags.map((tag) => {
                   const selected = selectedTags.includes(tag)
                   return (
                     <button
-                      aria-label={selected ? `${tag} 추가됨` : `${tag} 추가`}
-                      data-selected={selected || undefined}
-                      disabled={selected || selectedTags.length >= MAX_EXPERIENCE_TAGS}
+                      aria-pressed={selected}
+                      disabled={!selected && selectedTags.length >= MAX_EXPERIENCE_TAGS}
                       key={tag}
                       onClick={() => setTagInput((current) => {
                         const tags = splitExperienceTags(current)
-                        return tags.includes(tag) || tags.length >= MAX_EXPERIENCE_TAGS
+                        if (tags.includes(tag)) return tags.filter((item) => item !== tag).join(', ')
+                        return tags.length >= MAX_EXPERIENCE_TAGS
                           ? current
                           : [...tags, tag].join(', ')
                       })}

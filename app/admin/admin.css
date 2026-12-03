@@ -569,16 +569,16 @@
   cursor: pointer;
 }
 
-.admin-tag-options button:not(:disabled):hover {
+.admin-tag-options button[aria-pressed='false']:not(:disabled):hover {
   border-color: #bfbfba;
   background: var(--admin-bg);
   color: var(--ink);
 }
 
-.admin-tag-options button[data-selected] {
+.admin-tag-options button[aria-pressed='true'] {
+  border-color: #bfbfba;
   background: #efefed;
   color: var(--ink);
-  opacity: 1;
 }
 
 .admin-select-field {
