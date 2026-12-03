@@ -1,3 +1,10 @@
+export const MAX_EXPERIENCE_TAGS = 20
+export const MAX_EXPERIENCE_TAG_LENGTH = 40
+
+export function splitExperienceTags(value: string) {
+  return value.split(',').map((tag) => tag.trim()).filter(Boolean)
+}
+
 export function rankExperienceTags(
   experiences: ReadonlyArray<{ tags: readonly string[] }>,
 ) {

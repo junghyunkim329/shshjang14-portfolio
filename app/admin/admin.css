@@ -544,6 +544,43 @@
   grid-column: 1 / -1;
 }
 
+.admin-tag-field {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+.admin-tag-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-tag-options button {
+  min-height: 30px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border: 1px solid var(--admin-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--admin-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.admin-tag-options button:not(:disabled):hover {
+  border-color: #bfbfba;
+  background: var(--admin-bg);
+  color: var(--ink);
+}
+
+.admin-tag-options button[data-selected] {
+  background: #efefed;
+  color: var(--ink);
+  opacity: 1;
+}
+
 .admin-select-field {
   min-width: 0;
   display: grid;

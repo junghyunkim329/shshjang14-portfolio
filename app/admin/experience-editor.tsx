@@ -23,6 +23,7 @@ import {
   type ExperienceAttachmentKind,
 } from '@/lib/experience-attachments'
 import { moveExperienceSection } from '@/lib/experience-sections'
+import { MAX_EXPERIENCE_TAGS, splitExperienceTags } from '@/lib/experience-tags'
 import { AdminSelect } from './admin-select'
 
 const initialState: AdminActionState = {}
@@ -59,9 +60,11 @@ function createEditableAttachment(
 
 export function ExperienceEditor({
   availableImages,
+  availableTags,
   experience,
 }: {
   availableImages: string[]
+  availableTags: string[]
   experience: Experience | null
 }) {
   const [state, formAction, pending] = useActionState(
@@ -77,6 +80,7 @@ export function ExperienceEditor({
     ),
   )
   const [image, setImage] = useState(experience?.image ?? '')
+  const [tagInput, setTagInput] = useState(experience?.tags.join(', ') ?? '')
   const [ongoing, setOngoing] = useState(experience?.ongoing === true)
   const coverSection = useRef<HTMLElement>(null)
   const [attachments, setAttachments] = useState<EditableAttachment[]>(() =>
@@ -282,6 +286,7 @@ export function ExperienceEditor({
   }
 
   const mediaAttachments = attachments.filter(({ kind }) => kind === 'image' || kind === 'video')
+  const selectedTags = splitExperienceTags(tagInput)
   const referenceAttachments = attachments.filter(({ kind }) => kind !== 'image' && kind !== 'video')
   const showCoverPreview = !availableImages.includes(image) &&
     (/^https:\/\/\S+$/i.test(image) || /^\/(?![/\\])\S+$/.test(image))
@@ -349,10 +354,36 @@ export function ExperienceEditor({
               </label>
             </div>
           </div>
-          <label className="admin-field-wide">
-            <span>태그 <RequiredMark /></span>
-            <input defaultValue={experience?.tags.join(', ')} name="tags" placeholder="예: 정보 보안, 해킹" required />
-          </label>
+          <div className="admin-tag-field admin-field-wide">
+            <label>
+              <span>태그 <RequiredMark /></span>
+              <input name="tags" onChange={(event) => setTagInput(event.currentTarget.value)} placeholder="예: 정보 보안, 해킹" required value={tagInput} />
+            </label>
+            {availableTags.length > 0 && (
+              <div aria-label="기존 태그 추가" className="admin-tag-options" role="group">
+                {availableTags.map((tag) => {
+                  const selected = selectedTags.includes(tag)
+                  return (
+                    <button
+                      aria-label={selected ? `${tag} 추가됨` : `${tag} 추가`}
+                      data-selected={selected || undefined}
+                      disabled={selected || selectedTags.length >= MAX_EXPERIENCE_TAGS}
+                      key={tag}
+                      onClick={() => setTagInput((current) => {
+                        const tags = splitExperienceTags(current)
+                        return tags.includes(tag) || tags.length >= MAX_EXPERIENCE_TAGS
+                          ? current
+                          : [...tags, tag].join(', ')
+                      })}
+                      type="button"
+                    >
+                      {tag}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 

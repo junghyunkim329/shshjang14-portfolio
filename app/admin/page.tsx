@@ -11,6 +11,7 @@ import {
   type Experience,
 } from '@/lib/experiences'
 import { listPublicImagePaths } from '@/lib/public-images'
+import { MAX_EXPERIENCE_TAG_LENGTH, rankExperienceTags } from '@/lib/experience-tags'
 import { buildPageMetadata } from '@/lib/portfolio-presentation'
 
 export const metadata: Metadata = {
@@ -59,7 +60,7 @@ export default async function AdminPage({
   } else {
     try {
       const [loadedExperiences, loadedFeaturedIds, publicImages] = await Promise.all([
-        showEditor && !params.edit ? Promise.resolve([]) : getDatabaseExperiences(),
+        getDatabaseExperiences(),
         showEditor ? Promise.resolve([]) : getHomepageFeaturedExperienceIds(),
         showEditor ? listPublicImagePaths() : Promise.resolve([]),
       ])
@@ -105,6 +106,8 @@ export default async function AdminPage({
           ) : (
             <ExperienceEditor
               availableImages={availableImages}
+              availableTags={rankExperienceTags(experiences)
+                .filter((tag) => tag.length > 0 && tag.length <= MAX_EXPERIENCE_TAG_LENGTH && !tag.includes(','))}
               experience={selectedExperience}
               key={selectedExperience?.id ?? 'new-experience'}
             />

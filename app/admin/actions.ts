@@ -16,6 +16,7 @@ import {
   type Experience,
 } from '@/lib/experiences'
 import { isExperienceActivityGroup, isExperienceTemplateId } from '@/lib/experience-templates'
+import { MAX_EXPERIENCE_TAG_LENGTH, MAX_EXPERIENCE_TAGS, splitExperienceTags } from '@/lib/experience-tags'
 import {
   getLegacyReferenceAttachment,
   MAX_EXPERIENCE_ATTACHMENTS,
@@ -77,10 +78,7 @@ function parseExperience(formData: FormData): Experience | string {
   const image = getText(formData, 'image')
   const startDate = getText(formData, 'startDate')
   const endDate = getText(formData, 'endDate')
-  const tags = getText(formData, 'tags')
-    .split(',')
-    .map((tag) => tag.trim())
-    .filter(Boolean)
+  const tags = splitExperienceTags(getText(formData, 'tags'))
   const headings = formData.getAll('sectionHeading')
   const bodies = formData.getAll('sectionBody')
   const attachments = parseExperienceAttachments(
@@ -115,7 +113,7 @@ function parseExperience(formData: FormData): Experience | string {
   if (endDate && endDate < startDate) {
     return '종료 날짜는 시작 날짜보다 빠를 수 없습니다.'
   }
-  if (tags.length === 0 || tags.length > 20 || tags.some((tag) => tag.length > 40)) {
+  if (tags.length === 0 || tags.length > MAX_EXPERIENCE_TAGS || tags.some((tag) => tag.length > MAX_EXPERIENCE_TAG_LENGTH)) {
     return '태그를 1개 이상 입력해주세요. 태그는 쉼표로 구분하며 최대 20개까지 가능합니다.'
   }
   if (headings.length === 0 || headings.length !== bodies.length || headings.length > 20) {
