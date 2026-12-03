@@ -632,6 +632,7 @@
 .admin-end-date {
   display: grid;
   gap: 7px;
+  container-type: inline-size;
 }
 
 .admin-end-date > div {
@@ -668,6 +669,20 @@
   flex: 0 0 15px;
   appearance: auto;
   accent-color: var(--ink);
+}
+
+@container (max-width: 340px) {
+  .admin-end-date > div {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+    padding-bottom: 6px;
+  }
+
+  .admin-form .admin-ongoing {
+    justify-self: end;
+    padding: 4px 3px;
+    white-space: normal;
+  }
 }
 
 .admin-required {
