@@ -7,7 +7,7 @@ import type { AdminActionState } from './actions'
 
 const initialState: AdminActionState = {}
 
-export function DeleteExperienceForm({ id }: { id: string }) {
+export function DeleteExperienceForm({ id, title }: { id: string; title: string }) {
   const [state, formAction, pending] = useActionState(
     deleteExperience,
     initialState,
@@ -30,7 +30,8 @@ export function DeleteExperienceForm({ id }: { id: string }) {
       >
         <input name="id" type="hidden" value={id} />
         <button
-          className="admin-delete-button"
+          aria-label={`${title} 삭제`}
+          className="admin-text-button admin-row-delete"
           disabled={pending}
           type="submit"
         >

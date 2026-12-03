@@ -1,82 +1,166 @@
 'use client'
 
+import { Plus, Search } from 'lucide-react'
+import Link from 'next/link'
 import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Experience } from '@/lib/experiences'
+import { getExperienceTemplateLabel } from '@/lib/experience-templates'
 import { saveFeaturedExperiences, type AdminActionState } from './actions'
+import { DeleteExperienceForm } from './delete-experience-form'
 
 const initialState: AdminActionState = {}
+const featuredLimit = 3
+
+type ExperienceRow = Pick<Experience, 'id' | 'title' | 'description' | 'template' | 'startDate' | 'endDate' | 'date' | 'tags'>
 
 export function FeaturedExperiencesForm({
+  databaseNotice,
   experiences,
   selectedIds,
 }: {
-  experiences: Experience[]
+  databaseNotice: string
+  experiences: ExperienceRow[]
   selectedIds: string[]
 }) {
-  const [state, formAction, pending] = useActionState(
-    saveFeaturedExperiences,
-    initialState,
-  )
-  const [selected, setSelected] = useState(selectedIds)
+  const [state, formAction, pending] = useActionState(saveFeaturedExperiences, initialState)
+  const [draftIds, setDraftIds] = useState<string[] | null>(null)
+  const [search, setSearch] = useState('')
   const router = useRouter()
 
   useEffect(() => {
     if (state.success) router.refresh()
-  }, [router, state.success])
+  }, [router, state])
+
+  const selected = (draftIds ?? selectedIds)
+    .filter((id) => experiences.some((experience) => experience.id === id))
+  const dirty = selected.length !== selectedIds.length ||
+    selected.some((id, index) => id !== selectedIds[index])
+  const query = search.trim().toLowerCase()
+  const visible = experiences.filter((experience) =>
+    [experience.title, experience.description, getExperienceTemplateLabel(experience.template), ...experience.tags]
+      .some((text) => text.toLowerCase().includes(query)),
+  )
 
   return (
-    <form className="admin-form" action={formAction}>
-      <fieldset className="admin-template-picker">
-        <legend>홈 화면 표시 설정</legend>
-        <p>표시할 경험을 선택해주세요. 최대 3개까지 선택할 수 있습니다.</p>
-        {experiences.length === 0 ? (
-          <p>선택할 경험이 없습니다. 경험을 먼저 등록해주세요.</p>
-        ) : (
-          <div className="admin-template-options">
-            {experiences.map((experience) => {
-              const isSelected = selected.includes(experience.id)
-              return (
-                <label
-                  className={isSelected ? 'selected' : ''}
-                  key={experience.id}
-                >
-                  <input
-                    checked={isSelected}
-                    disabled={!isSelected && selected.length >= 3}
-                    name="featuredExperienceIds"
-                    onChange={(event) => {
-                      const isChecked = event.currentTarget.checked
-                      setSelected((current) =>
-                        isChecked
-                          ? [...current, experience.id]
-                          : current.filter((id) => id !== experience.id),
-                      )
-                    }}
-                    type="checkbox"
-                    value={experience.id}
-                  />
-                  <span>
-                    <strong>{experience.title}</strong>
-                    <small>{experience.date}</small>
-                  </span>
-                </label>
-              )
-            })}
-          </div>
+    <>
+      <header className="admin-title-row">
+        <h1>경험 관리</h1>
+        {!databaseNotice && (
+          <Link className="admin-primary-button" href="/admin?new=1">
+            <Plus size={15} aria-hidden="true" /> 경험 추가
+          </Link>
         )}
-      </fieldset>
-      {state.error && (
-        <p className="admin-form-message" role="alert">
-          {state.error}
-        </p>
+      </header>
+      {databaseNotice ? (
+        <p className="admin-notice" role="alert">{databaseNotice}</p>
+      ) : (
+        <>
+          <dl className="admin-metrics">
+            <div><dt>게시 중</dt><dd>{experiences.length}/{experiences.length}</dd></div>
+            <div><dt>홈 표시</dt><dd>{selected.length}/{featuredLimit}</dd></div>
+          </dl>
+          <section aria-label="등록된 경험" className="admin-list">
+            <div className="admin-list-search">
+              <label className="admin-search-field">
+                <Search size={16} aria-hidden="true" />
+                <input
+                  aria-label="경험 검색"
+                  onChange={(event) => setSearch(event.currentTarget.value)}
+                  placeholder="검색"
+                  type="search"
+                  value={search}
+                />
+              </label>
+            </div>
+            <table className="admin-table" role="table" aria-label="경험 목록">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col"><span className="sr-only">경험</span></th>
+                  <th role="columnheader" scope="col">기간</th>
+                  <th role="columnheader" scope="col">유형</th>
+                  <th role="columnheader" scope="col">상태</th>
+                  <th role="columnheader" scope="col" className="admin-home-column">홈</th>
+                  <th role="columnheader" scope="col">관리</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {visible.map((experience) => {
+                  const isSelected = selected.includes(experience.id)
+                  return (
+                    <tr key={experience.id} role="row">
+                      <th className="admin-row-name" role="rowheader" scope="row">
+                        <strong>{experience.title}</strong>
+                        <span>{experience.description}</span>
+                      </th>
+                      <td className="admin-row-date" role="cell">
+                        {experience.startDate
+                          ? [experience.startDate, experience.endDate].filter(Boolean).join(' – ').replaceAll('-', '.')
+                          : experience.date}
+                      </td>
+                      <td className="admin-row-type" role="cell">{getExperienceTemplateLabel(experience.template)}</td>
+                      <td className="admin-row-status" role="cell"><span className="admin-published">게시됨</span></td>
+                      <td className="admin-home-column" role="cell">
+                        <label className="admin-home-check">
+                          <input
+                            aria-label={`${experience.title} 홈에 표시`}
+                            checked={isSelected}
+                            disabled={pending || (!isSelected && selected.length >= featuredLimit)}
+                            onChange={() => {
+                              setDraftIds(isSelected
+                                ? selected.filter((id) => id !== experience.id)
+                                : [...selected, experience.id])
+                            }}
+                            type="checkbox"
+                          />
+                          <span className="admin-mobile-label" aria-hidden="true">홈 표시</span>
+                        </label>
+                      </td>
+                      <td className="admin-management-column" role="cell">
+                        <div className="admin-row-actions">
+                          <Link
+                            aria-label={`${experience.title} 수정`}
+                            className="admin-text-button"
+                            href={`/admin?edit=${encodeURIComponent(experience.id)}`}
+                          >
+                            수정
+                          </Link>
+                          <DeleteExperienceForm id={experience.id} title={experience.title} />
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+            {visible.length === 0 && (
+              <p className="admin-empty">{query ? '검색 결과가 없습니다.' : '아직 등록된 경험이 없습니다.'}</p>
+            )}
+            <div className="admin-list-footer">
+              <p aria-live="polite">{query ? `${visible.length}개 검색 결과` : `총 ${experiences.length}개의 항목`}</p>
+              {experiences.length > 0 && (
+                <form action={formAction}>
+                  {selected.map((id) => (
+                    <input key={id} name="featuredExperienceIds" type="hidden" value={id} />
+                  ))}
+                  <button
+                    className="admin-secondary-button"
+                    disabled={pending || !dirty}
+                    type="submit"
+                  >
+                    {pending ? '저장 중...' : '홈 표시 저장'}
+                  </button>
+                </form>
+              )}
+            </div>
+          </section>
+          {experiences.length > 0 && (
+            <p className="admin-list-hint">홈에 최대 3개를 표시할 수 있습니다. 선택을 비워 두면 최신 프로젝트가 표시됩니다.</p>
+          )}
+          {state.error && <p className="admin-form-message" role="alert">{state.error}</p>}
+          {state.success && !dirty && <p className="admin-success-message" role="status">홈 화면 표시 설정을 저장했습니다.</p>}
+        </>
       )}
-      {state.success && (
-        <p className="admin-success-message">홈 화면 표시 설정을 저장했습니다.</p>
-      )}
-      <button className="admin-primary-button" disabled={pending} type="submit">
-        {pending ? '저장 중...' : '홈 화면 설정 저장'}
-      </button>
-    </form>
+    </>
   )
 }

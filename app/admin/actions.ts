@@ -4,7 +4,6 @@ import { ObjectId } from 'mongodb'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import {
-  clearAdminSession,
   createAdminSession,
   hasAdminSession,
   isAdminConfigured,
@@ -68,11 +67,6 @@ export async function loginAdmin(
   }
 
   await createAdminSession()
-  redirect('/admin')
-}
-
-export async function logoutAdmin() {
-  await clearAdminSession()
   redirect('/admin')
 }
 
