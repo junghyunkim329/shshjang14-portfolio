@@ -27,7 +27,7 @@ export default async function Home() {
   return (
     <>
       <SiteHeader />
-      <main id="top">
+      <main className="home-page" id="top">
         <section className="about">
           <h1>About me</h1>
           <div className="intro">

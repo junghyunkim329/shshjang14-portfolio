@@ -107,8 +107,27 @@ main {
 main {
   max-width: none;
 }
+.home-page {
+  width: 100%;
+}
+.home-page > .interests,
+.home-page .about > h1,
+.home-page .about > .intro {
+  width: min(calc(100% - 48px), var(--content-width));
+  margin-inline: auto;
+}
 .about {
   padding: 108px 0 115px;
+  background: radial-gradient(
+    ellipse 72% 72.1% at 56% 49%,
+    #ffedcc 0%,
+    #fff6e8 35%,
+    var(--surface) 68%
+  );
+  color: #392718;
+}
+.about .intro p {
+  color: #624b38;
 }
 .about h1,
 .experience-page > h1 {
@@ -405,7 +424,9 @@ main {
   place-items: center;
   border: 1px solid var(--border);
   border-radius: 50%;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 .experience-row:hover .experience-row-arrow,
 .experience-row:focus-visible .experience-row-arrow {
