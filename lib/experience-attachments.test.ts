@@ -3,7 +3,7 @@ import test from 'node:test'
 import {
   getDirectUploadRule,
   getDirectUploadRuleFromPathname,
-  MAX_EXPERIENCE_ATTACHMENTS,
+  MAX_EXPERIENCE_MEDIA,
   normalizeExperienceAttachments,
   parseExperienceAttachments,
 } from './experience-attachments.ts'
@@ -55,12 +55,21 @@ test('기존 대표 링크를 참고 자료로 합치고 이미 있는 링크는
   assert.deepEqual(normalizeExperienceAttachments(saved, 'javascript:alert(1)'), saved)
 })
 
-test('첨부 한도를 채운 기존 경험도 대표 링크와 이미 등록한 자료를 모두 유지한다', () => {
-  const saved = Array.from({ length: MAX_EXPERIENCE_ATTACHMENTS }, (_, index) => ({
-    kind: 'link', title: `자료 ${index}`, url: `https://example.com/${index}`,
-  }))
+test('미디어 한도를 채워도 참고 링크를 저장하고 다시 읽을 수 있다', () => {
+  const saved = [
+    ...Array.from({ length: MAX_EXPERIENCE_MEDIA }, (_, index) => ({
+      kind: 'image', title: `이미지 ${index}`, url: `https://example.com/${index}.jpg`,
+    })),
+    ...Array.from({ length: 12 }, (_, index) => ({
+      kind: 'link', title: `자료 ${index}`, url: `https://example.com/${index}`,
+    })),
+  ]
+  assert.deepEqual(
+    parseExperienceAttachments(saved.map(({ kind }) => kind), saved.map(({ title }) => title), saved.map(({ url }) => url)),
+    saved,
+  )
   const merged = normalizeExperienceAttachments(saved, 'https://example.com/guide.pdf')
-  assert.deepEqual(merged.slice(0, MAX_EXPERIENCE_ATTACHMENTS), saved)
+  assert.deepEqual(merged.slice(0, saved.length), saved)
   assert.deepEqual(merged.at(-1), { kind: 'pdf', title: 'PDF', url: 'https://example.com/guide.pdf' })
   assert.deepEqual(normalizeExperienceAttachments(merged), merged)
 })
@@ -130,7 +139,7 @@ test('첨부 자료의 개수, 종류, 제목, URL을 검증한다', () => {
       Array.from({ length: 11 }, (_, index) => `사진 ${index + 1}`),
       Array.from({ length: 11 }, (_, index) => `https://example.com/${index}.jpg`),
     ),
-    '첨부 자료는 최대 10개까지 등록할 수 있습니다.',
+    '미디어는 최대 10개까지 등록할 수 있습니다.',
   )
 })
 

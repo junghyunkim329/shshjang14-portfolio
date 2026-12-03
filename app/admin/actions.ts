@@ -19,9 +19,6 @@ import { isExperienceActivityGroup, isExperienceTemplateId } from '@/lib/experie
 import { MAX_EXPERIENCE_TAG_LENGTH, MAX_EXPERIENCE_TAGS, splitExperienceTags } from '@/lib/experience-tags'
 import {
   getLegacyReferenceAttachment,
-  MAX_EXPERIENCE_ATTACHMENTS,
-  MAX_MIGRATED_EXPERIENCE_ATTACHMENTS,
-  normalizeExperienceAttachments,
   parseExperienceAttachments,
 } from '@/lib/experience-attachments'
 import { registerAdminLoginAttempt } from '@/lib/admin-login-rate-limit'
@@ -85,7 +82,6 @@ function parseExperience(formData: FormData): Experience | string {
     formData.getAll('attachmentKind'),
     formData.getAll('attachmentTitle'),
     formData.getAll('attachmentUrl'),
-    MAX_MIGRATED_EXPERIENCE_ATTACHMENTS,
   )
 
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
@@ -178,10 +174,6 @@ export async function saveExperience(
       : null
     if (originalId && !existing) {
       return { error: '수정할 경험을 찾을 수 없습니다.' }
-    }
-    if (parsed.attachments.length > MAX_EXPERIENCE_ATTACHMENTS &&
-        parsed.attachments.length > normalizeExperienceAttachments(existing?.attachments, existing?.referenceLink).length) {
-      return { error: `첨부 자료는 최대 ${MAX_EXPERIENCE_ATTACHMENTS}개까지 등록할 수 있습니다.` }
     }
 
     const duplicate = await collection.findOne({

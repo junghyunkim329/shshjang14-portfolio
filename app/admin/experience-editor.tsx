@@ -18,7 +18,8 @@ import {
 import { toDateInputValue } from '@/lib/experience-dates'
 import {
   getDirectUploadRule,
-  MAX_EXPERIENCE_ATTACHMENTS,
+  isExperienceMedia,
+  MAX_EXPERIENCE_MEDIA,
   type ExperienceAttachment,
   type ExperienceAttachmentKind,
 } from '@/lib/experience-attachments'
@@ -167,9 +168,9 @@ export function ExperienceEditor({
     const files = Array.from(input.files ?? [])
     if (!files.length) return
 
-    if (attachments.length + files.length > MAX_EXPERIENCE_ATTACHMENTS) {
+    if (mediaAttachments.length + files.length > MAX_EXPERIENCE_MEDIA) {
       setAttachmentUploadError(
-        `첨부 자료는 최대 ${MAX_EXPERIENCE_ATTACHMENTS}개까지 등록할 수 있습니다.`,
+        `미디어는 최대 ${MAX_EXPERIENCE_MEDIA}개까지 등록할 수 있습니다.`,
       )
       input.value = ''
       return
@@ -238,13 +239,6 @@ export function ExperienceEditor({
   }
 
   function addLinkAttachment() {
-    if (attachments.length >= MAX_EXPERIENCE_ATTACHMENTS) {
-      setAttachmentUploadError(
-        `첨부 자료는 최대 ${MAX_EXPERIENCE_ATTACHMENTS}개까지 등록할 수 있습니다.`,
-      )
-      return
-    }
-    setAttachmentUploadError('')
     setAttachments((current) => [
       ...current,
       createEditableAttachment({ ...referencePresets[0], url: '' }),
@@ -285,9 +279,9 @@ export function ExperienceEditor({
     })
   }
 
-  const mediaAttachments = attachments.filter(({ kind }) => kind === 'image' || kind === 'video')
+  const mediaAttachments = attachments.filter(isExperienceMedia)
   const selectedTags = splitExperienceTags(tagInput)
-  const referenceAttachments = attachments.filter(({ kind }) => kind !== 'image' && kind !== 'video')
+  const referenceAttachments = attachments.filter((attachment) => !isExperienceMedia(attachment))
   const showCoverPreview = !availableImages.includes(image) &&
     (/^https:\/\/\S+$/i.test(image) || /^\/(?![/\\])\S+$/.test(image))
 
@@ -564,11 +558,11 @@ export function ExperienceEditor({
           <span className="admin-form-step" aria-label="5개 섹션 중 4번째">4 / 5</span>
           <p>여러 파일을 한 번에 선택할 수 있습니다. 사진 5MB, GIF 10MB, MP4·WebM 동영상 50MB 이하만 가능합니다.</p>
         </header>
-        <p className="admin-field-hint">{attachments.length} / {MAX_EXPERIENCE_ATTACHMENTS}</p>
+        <p className="admin-field-hint">{mediaAttachments.length} / {MAX_EXPERIENCE_MEDIA}</p>
         <input
           accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
           aria-label="미디어 파일 선택"
-          disabled={uploading || attachments.length >= MAX_EXPERIENCE_ATTACHMENTS}
+          disabled={uploading || mediaAttachments.length >= MAX_EXPERIENCE_MEDIA}
           multiple
           onChange={uploadAttachments}
           type="file"
@@ -650,7 +644,7 @@ export function ExperienceEditor({
         })}
         <button
           className="admin-secondary-button admin-add-section"
-          disabled={uploading || attachments.length >= MAX_EXPERIENCE_ATTACHMENTS}
+          disabled={uploading}
           onClick={addLinkAttachment}
           type="button"
         >

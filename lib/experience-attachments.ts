@@ -1,5 +1,4 @@
-export const MAX_EXPERIENCE_ATTACHMENTS = 10
-export const MAX_MIGRATED_EXPERIENCE_ATTACHMENTS = MAX_EXPERIENCE_ATTACHMENTS + 1
+export const MAX_EXPERIENCE_MEDIA = 10
 
 export const EXPERIENCE_ATTACHMENT_KINDS = [
   'image',
@@ -16,6 +15,10 @@ export type ExperienceAttachment = {
   kind: ExperienceAttachmentKind
   title: string
   url: string
+}
+
+export function isExperienceMedia({ kind }: Pick<ExperienceAttachment, 'kind'>) {
+  return kind === 'image' || kind === 'video'
 }
 
 type DirectUploadRule = {
@@ -93,16 +96,12 @@ export function parseExperienceAttachments(
   kinds: unknown[],
   titles: unknown[],
   urls: unknown[],
-  maximum = MAX_EXPERIENCE_ATTACHMENTS,
 ): ExperienceAttachment[] | string {
   if (kinds.length !== titles.length || kinds.length !== urls.length) {
     return '첨부 자료 정보가 올바르지 않습니다.'
   }
-  if (kinds.length > maximum) {
-    return `첨부 자료는 최대 ${maximum}개까지 등록할 수 있습니다.`
-  }
-
   const attachments: ExperienceAttachment[] = []
+  let mediaCount = 0
   for (let index = 0; index < kinds.length; index += 1) {
     const rawKind = kinds[index]
     const rawTitle = titles[index]
@@ -121,7 +120,14 @@ export function parseExperienceAttachments(
       return '첨부 자료 주소는 https://로 시작해야 합니다.'
     }
 
-    attachments.push({ kind, title, url })
+    const attachment = { kind, title, url }
+    if (isExperienceMedia(attachment)) {
+      mediaCount += 1
+      if (mediaCount > MAX_EXPERIENCE_MEDIA) {
+        return `미디어는 최대 ${MAX_EXPERIENCE_MEDIA}개까지 등록할 수 있습니다.`
+      }
+    }
+    attachments.push(attachment)
   }
 
   return attachments
@@ -132,7 +138,6 @@ export function normalizeExperienceAttachments(
   referenceLink?: string,
 ): ExperienceAttachment[] {
   const attachments = (Array.isArray(value) ? value : [])
-    .slice(0, MAX_MIGRATED_EXPERIENCE_ATTACHMENTS)
     .flatMap((item) => {
       if (!item || typeof item !== 'object') return []
       const candidate = item as Record<string, unknown>
@@ -147,7 +152,6 @@ export function normalizeExperienceAttachments(
   const legacyReference = getLegacyReferenceAttachment(referenceLink)
   if (
     legacyReference &&
-    attachments.length < MAX_MIGRATED_EXPERIENCE_ATTACHMENTS &&
     !attachments.some((attachment) => new URL(attachment.url).href === new URL(legacyReference.url).href)
   ) {
     attachments.push(legacyReference)
