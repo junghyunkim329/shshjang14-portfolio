@@ -582,7 +582,7 @@ export function ExperienceEditor({
             {attachment.kind === 'image' && <img src={attachment.url} alt="" />}
             {attachment.kind === 'video' && <video src={attachment.url} muted preload="metadata" />}
             <label>
-              {attachmentLabels[attachment.kind]} {index + 1} 이름
+              미디어 {index + 1} 이름
               <input
                 onChange={(event) => updateAttachment(attachment.key, 'title', event.currentTarget.value)}
                 required
