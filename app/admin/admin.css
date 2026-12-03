@@ -868,13 +868,13 @@
 }
 
 .admin-reference-row {
-  grid-template-columns: 180px minmax(0, 1fr) auto;
-  align-items: start;
+  --reference-type-width: 112px;
+  grid-template-columns: var(--reference-type-width) minmax(0, 1fr) auto;
+  align-items: center;
 }
 
-.admin-reference-kind {
-  display: grid;
-  gap: 6px;
+.admin-reference-row:has(> .admin-reference-name) {
+  grid-template-columns: var(--reference-type-width) minmax(0, 1fr) minmax(0, 1.5fr) auto;
 }
 
 .admin-optional-fields > summary {
@@ -993,7 +993,7 @@
   }
 
   .admin-reference-row {
-    grid-template-columns: minmax(98px, 1fr) minmax(0, 2fr) auto;
+    --reference-type-width: 90px;
     gap: 6px;
   }
 

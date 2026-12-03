@@ -584,15 +584,24 @@ export function ExperienceEditor({
           const preset = referencePresets.find(({ title, kind }) => title === attachment.title && kind === attachment.kind)
           return (
             <div className="admin-reference-row" key={attachment.key}>
-              <div className="admin-reference-kind">
+              <div>
                 <AdminSelect aria-label={`참고 자료 ${index + 1} 유형`} value={preset?.title ?? ''} options={referenceOptions} onValueChange={(value) => {
                   const choice = referencePresets.find(({ title }) => title === value)
                   setAttachments((current) => current.map((item) =>
                     item.key === attachment.key ? { ...item, ...(choice ?? { title: '' }) } : item,
                   ))
                 }} />
-                {!preset && <input aria-label={`참고 자료 ${index + 1} 이름`} onChange={(event) => updateAttachment(attachment.key, 'title', event.currentTarget.value)} placeholder="자료 이름" required value={attachment.title} />}
               </div>
+              {!preset && (
+                <input
+                  aria-label={`참고 자료 ${index + 1} 이름`}
+                  className="admin-reference-name"
+                  onChange={(event) => updateAttachment(attachment.key, 'title', event.currentTarget.value)}
+                  placeholder="자료 이름"
+                  required
+                  value={attachment.title}
+                />
+              )}
               <input
                 aria-label={`참고 자료 ${index + 1} URL`}
                 onChange={(event) => updateAttachment(attachment.key, 'url', event.currentTarget.value)}
