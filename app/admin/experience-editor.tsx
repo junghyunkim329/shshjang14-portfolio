@@ -654,24 +654,26 @@ export function ExperienceEditor({
         </button>
       </section>
 
-      {state.error && <p className="admin-form-message" role="alert">{state.error}</p>}
       <footer className="admin-editor-footer">
-        <button
-          aria-checked={published}
-          aria-label="게시 여부"
-          className="admin-publish-switch"
-          disabled={pending}
-          onClick={() => setPublished((current) => !current)}
-          role="switch"
-          type="button"
-        >
-          <span aria-hidden="true" className="admin-publish-track" />
-          {published ? '게시' : '비공개'}
-        </button>
-        <Link className="admin-secondary-button" href="/admin">취소</Link>
-        <button className="admin-primary-button" disabled={pending || uploading} type="submit">
-          {uploading ? '파일 업로드 중...' : pending ? '저장 중...' : '경험 저장'}
-        </button>
+        {state.error && <p className="admin-form-message" role="alert">{state.error}</p>}
+        <div className="admin-editor-actions">
+          <button
+            aria-checked={published}
+            aria-label="게시 여부"
+            className="admin-publish-switch"
+            disabled={pending}
+            onClick={() => setPublished((current) => !current)}
+            role="switch"
+            type="button"
+          >
+            <span aria-hidden="true" className="admin-publish-track" />
+            {published ? '게시' : '비공개'}
+          </button>
+          <Link className="admin-secondary-button" href="/admin">취소</Link>
+          <button className="admin-primary-button" disabled={pending || uploading} type="submit">
+            {uploading ? '파일 업로드 중...' : pending ? '저장 중...' : '경험 저장'}
+          </button>
+        </div>
       </footer>
     </form>
   )
