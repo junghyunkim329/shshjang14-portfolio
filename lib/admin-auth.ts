@@ -6,7 +6,6 @@ import {
   ADMIN_SESSION_COOKIE_NAME,
   ADMIN_SESSION_DURATION_SECONDS,
   createAdminSessionCookie,
-  expireAdminSessionCookie,
 } from '@/lib/admin-session-cookie'
 
 function getSessionSecret() {
@@ -53,15 +52,6 @@ export async function createAdminSession() {
     process.env.NODE_ENV === 'production',
   )
   cookieStore.set(cookie.name, cookie.value, cookie.options)
-}
-
-export async function clearAdminSession() {
-  const cookieStore = await cookies()
-  const secure = process.env.NODE_ENV === 'production'
-  for (const path of ['/', '/admin']) {
-    const cookie = expireAdminSessionCookie(secure, path)
-    cookieStore.set(cookie.name, cookie.value, cookie.options)
-  }
 }
 
 export async function hasAdminSession() {

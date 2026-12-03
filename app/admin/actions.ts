@@ -4,20 +4,23 @@ import { ObjectId } from 'mongodb'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import {
-  clearAdminSession,
   createAdminSession,
   hasAdminSession,
   isAdminConfigured,
   verifyAdminPassword,
 } from '@/lib/admin-auth'
 import {
-  getDatabaseExperiences,
+  getExperiences,
   getExperienceCollection,
   saveHomepageFeaturedExperienceIds,
   type Experience,
 } from '@/lib/experiences'
-import { isExperienceTemplateId } from '@/lib/experience-templates'
-import { parseExperienceAttachments } from '@/lib/experience-attachments'
+import { isExperienceActivityGroup, isExperienceTemplateId } from '@/lib/experience-templates'
+import { MAX_EXPERIENCE_TAG_LENGTH, MAX_EXPERIENCE_TAGS, splitExperienceTags } from '@/lib/experience-tags'
+import {
+  getLegacyReferenceAttachment,
+  parseExperienceAttachments,
+} from '@/lib/experience-attachments'
 import { registerAdminLoginAttempt } from '@/lib/admin-login-rate-limit'
 import {
   formatExperienceDate,
@@ -32,15 +35,6 @@ export type AdminActionState = {
 function getText(formData: FormData, key: string) {
   const value = formData.get(key)
   return typeof value === 'string' ? value.trim() : ''
-}
-
-function isHttpsUrl(value: string) {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:'
-  } catch {
-    return false
-  }
 }
 
 export async function loginAdmin(
@@ -71,25 +65,18 @@ export async function loginAdmin(
   redirect('/admin')
 }
 
-export async function logoutAdmin() {
-  await clearAdminSession()
-  redirect('/admin')
-}
-
 function parseExperience(formData: FormData): Experience | string {
   const id = getText(formData, 'id')
   const template = getText(formData, 'template')
+  const activityGroup = getText(formData, 'activityGroup')
+  const ongoing = getText(formData, 'ongoing')
   const title = getText(formData, 'title')
+  const published = getText(formData, 'published')
   const description = getText(formData, 'description')
   const image = getText(formData, 'image')
   const startDate = getText(formData, 'startDate')
   const endDate = getText(formData, 'endDate')
-  const referenceLink = getText(formData, 'referenceLink')
-  const quote = getText(formData, 'quote')
-  const tags = getText(formData, 'tags')
-    .split(',')
-    .map((tag) => tag.trim())
-    .filter(Boolean)
+  const tags = splitExperienceTags(getText(formData, 'tags'))
   const headings = formData.getAll('sectionHeading')
   const bodies = formData.getAll('sectionBody')
   const attachments = parseExperienceAttachments(
@@ -104,9 +91,18 @@ function parseExperience(formData: FormData): Experience | string {
   if (!isExperienceTemplateId(template)) {
     return '지원하는 경험 템플릿을 선택해주세요.'
   }
+  if ((activityGroup || !getText(formData, 'originalId')) && !isExperienceActivityGroup(activityGroup)) {
+    return '활동 구분을 선택해주세요.'
+  }
+  if (ongoing && (ongoing !== '1' || endDate)) {
+    return '현재 활동 중인 경험은 종료일을 입력하지 않습니다.'
+  }
   if (typeof attachments === 'string') return attachments
   if (!title || !description || !image) {
     return '모든 필수 항목을 입력해주세요.'
+  }
+  if (published !== '0' && published !== '1') {
+    return '게시 여부를 선택해주세요.'
   }
   if (!isValidDateInput(startDate)) {
     return '올바른 시작 날짜를 선택해주세요.'
@@ -117,7 +113,7 @@ function parseExperience(formData: FormData): Experience | string {
   if (endDate && endDate < startDate) {
     return '종료 날짜는 시작 날짜보다 빠를 수 없습니다.'
   }
-  if (tags.length === 0 || tags.length > 20 || tags.some((tag) => tag.length > 40)) {
+  if (tags.length === 0 || tags.length > MAX_EXPERIENCE_TAGS || tags.some((tag) => tag.length > MAX_EXPERIENCE_TAG_LENGTH)) {
     return '태그를 1개 이상 입력해주세요. 태그는 쉼표로 구분하며 최대 20개까지 가능합니다.'
   }
   if (headings.length === 0 || headings.length !== bodies.length || headings.length > 20) {
@@ -131,9 +127,6 @@ function parseExperience(formData: FormData): Experience | string {
   ) {
     return '이미지는 https:// 또는 / 로 시작하는 주소를 입력해주세요.'
   }
-  if (referenceLink && !isHttpsUrl(referenceLink)) {
-    return '참고 링크는 https://로 시작하는 주소를 입력해주세요.'
-  }
 
   const sections = headings.map((heading, index) => ({
     heading: typeof heading === 'string' ? heading.trim() : '',
@@ -146,17 +139,18 @@ function parseExperience(formData: FormData): Experience | string {
   return {
     id,
     template,
+    ...(isExperienceActivityGroup(activityGroup) ? { activityGroup } : {}),
+    ...(ongoing ? { ongoing: true } : {}),
     title,
+    published: published === '1',
     description,
     image,
-    date: formatExperienceDate(startDate, endDate || undefined),
+    date: formatExperienceDate(startDate, endDate || undefined) + (ongoing ? ' ~ 현재' : ''),
     startDate,
     ...(endDate ? { endDate } : {}),
     tags: [...new Set(tags)],
-    ...(referenceLink ? { referenceLink } : {}),
     attachments,
     sections,
-    ...(quote ? { quote } : {}),
   }
 }
 
@@ -200,9 +194,9 @@ export async function saveExperience(
           $set: parsed,
           $unset: {
             author: '',
-            ...(!parsed.quote ? { quote: '' } : {}),
             ...(!parsed.endDate ? { endDate: '' } : {}),
-            ...(!parsed.referenceLink ? { referenceLink: '' } : {}),
+            ...(!parsed.ongoing ? { ongoing: '' } : {}),
+            ...(getLegacyReferenceAttachment(existing.referenceLink) ? { referenceLink: '' } : {}),
           },
         },
       )
@@ -264,7 +258,7 @@ export async function saveFeaturedExperiences(
   }
 
   try {
-    const experiences = await getDatabaseExperiences()
+    const experiences = await getExperiences()
     if (ids.some((id) => !experiences.some((experience) => experience.id === id))) {
       return { error: '목록에서 경험을 다시 선택해주세요.' }
     }

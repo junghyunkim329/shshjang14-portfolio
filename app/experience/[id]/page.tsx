@@ -5,7 +5,7 @@ import { ExperienceBackButton } from '@/components/experience-back-button'
 import { PortfolioImage } from '@/components/portfolio-image'
 import { SiteFooter, SiteHeader } from '@/components/site-header'
 import { hasAdminSession } from '@/lib/admin-auth'
-import { getExperience, getExperiences } from '@/lib/experiences'
+import { getExperience } from '@/lib/experiences'
 import { getExperienceTemplateLabel } from '@/lib/experience-templates'
 import {
   buildExperienceMetadata,
@@ -14,9 +14,7 @@ import {
   getExperienceImageAlt,
 } from '@/lib/portfolio-presentation'
 
-export async function generateStaticParams() {
-  return (await getExperiences()).map(({ id }) => ({ id }))
-}
+export const dynamic = 'force-dynamic'
 
 export async function generateMetadata({
   params,
@@ -144,16 +142,6 @@ export default async function ExperienceDetail({
             </section>
           )}
           {experience.quote && <blockquote>“{experience.quote}”</blockquote>}
-          {experience.referenceLink && (
-            <a
-              className="article-reference-link"
-              href={experience.referenceLink}
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              참고 링크 보기 ↗
-            </a>
-          )}
         </div>
       </main>
       <SiteFooter />

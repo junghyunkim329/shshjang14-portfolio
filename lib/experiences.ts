@@ -1,6 +1,7 @@
 import { MongoClient, type Collection } from 'mongodb'
 import {
   isExperienceTemplateId,
+  type ExperienceActivityGroup,
   type ExperienceTemplateId,
 } from '@/lib/experience-templates'
 import {
@@ -11,6 +12,9 @@ import {
 export type Experience = {
   id: string
   template: ExperienceTemplateId
+  activityGroup?: ExperienceActivityGroup
+  ongoing?: boolean
+  published?: boolean
   title: string
   description: string
   image: string
@@ -18,7 +22,6 @@ export type Experience = {
   startDate?: string
   endDate?: string
   tags: string[]
-  referenceLink?: string
   attachments: ExperienceAttachment[]
   sections: { heading: string; body: string }[]
   quote?: string
@@ -29,6 +32,7 @@ type StoredExperience = Omit<
   'attachments' | 'tags' | 'template'
 > & {
   attachments?: unknown
+  referenceLink?: string
   tags?: string[]
   template?: ExperienceTemplateId
   author?: string
@@ -63,6 +67,7 @@ export async function getPortfolioDatabase() {
 function normalizeExperience({
   _id,
   author: _author,
+  referenceLink,
   ...experience
 }: StoredExperience & { _id: unknown }): Experience {
   const id = String(experience.id ?? _id)
@@ -70,10 +75,11 @@ function normalizeExperience({
   return {
     ...experience,
     id,
+    published: experience.published === undefined || experience.published === true,
     template:
       template && isExperienceTemplateId(template) ? template : 'project',
     tags: experience.tags?.length ? experience.tags : ['기타'],
-    attachments: normalizeExperienceAttachments(experience.attachments),
+    attachments: normalizeExperienceAttachments(experience.attachments, referenceLink),
   }
 }
 
@@ -84,7 +90,7 @@ export async function getExperiences() {
     const docs = await (await client)
       .db('today-record')
       .collection<StoredExperience>('experiences')
-      .find({})
+      .find({ $or: [{ published: true }, { published: { $exists: false } }] })
       .sort({ startDate: -1, date: -1 })
       .toArray()
     return docs.map(normalizeExperience)
