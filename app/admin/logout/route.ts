@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
+import { deleteAdminSession } from '@/lib/admin-auth'
 import { expireAdminSessionCookie } from '@/lib/admin-session-cookie'
 
-export function POST(request: Request) {
+export async function POST(request: Request) {
   const origin = request.headers.get('origin')
   const fetchSite = request.headers.get('sec-fetch-site')
   const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0]?.trim()
@@ -13,6 +14,16 @@ export function POST(request: Request) {
     (fetchSite && fetchSite !== 'same-origin')
   ) {
     return new Response(null, { status: 403 })
+  }
+
+  try {
+    await deleteAdminSession()
+  } catch (error) {
+    console.error('Failed to revoke admin session:', error)
+    return new Response('로그아웃에 실패했습니다. 잠시 후 다시 시도해주세요.', {
+      status: 503,
+      headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/plain; charset=utf-8' },
+    })
   }
 
   const headers = new Headers({ 'Cache-Control': 'no-store', Location: '/' })

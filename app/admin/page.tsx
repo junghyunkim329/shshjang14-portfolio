@@ -40,7 +40,7 @@ export default async function AdminPage({
           {!isAdminConfigured() && (
             <p className="admin-notice">
               서버 환경 변수 <code>ADMIN_PASSWORD</code>와{' '}
-              <code>ADMIN_SESSION_SECRET</code>(32자 이상)을 설정해야 로그인할 수 있습니다.
+              <code>ADMIN_SESSION_SECRET</code>(32바이트 이상)을 설정해야 로그인할 수 있습니다.
             </p>
           )}
           <AdminLoginForm />

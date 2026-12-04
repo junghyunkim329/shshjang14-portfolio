@@ -1,19 +1,35 @@
 import 'server-only'
 
-import { createHmac, createHash, timingSafeEqual } from 'node:crypto'
+import { createHash, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
 import {
   ADMIN_SESSION_COOKIE_NAME,
-  ADMIN_SESSION_DURATION_SECONDS,
   createAdminSessionCookie,
 } from '@/lib/admin-session-cookie'
+import {
+  hasActiveAdminSession,
+  isAdminCredentialConfigured,
+  isAdminSessionToken,
+  issueAdminSession,
+  revokeAdminSession,
+  type AdminSessionRecord,
+} from '@/lib/admin-session-store'
+import { getPortfolioDatabase } from '@/lib/experiences'
 
-function getSessionSecret() {
-  const secret = process.env.ADMIN_SESSION_SECRET
-  if (!secret || Buffer.byteLength(secret) < 32) {
-    throw new Error('ADMIN_SESSION_SECRET must contain at least 32 bytes.')
+let sessionIndexPromise: Promise<string> | undefined
+
+function getAdminCredentials() {
+  return {
+    ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
+    ADMIN_SESSION_SECRET: process.env.ADMIN_SESSION_SECRET,
   }
-  return secret
+}
+
+async function getSessionCollection() {
+  return (await getPortfolioDatabase()).collection<AdminSessionRecord>('admin-sessions', {
+    readPreference: 'primary',
+    writeConcern: { w: 'majority' },
+  })
 }
 
 function equalSecret(value: string, expected: string) {
@@ -22,18 +38,8 @@ function equalSecret(value: string, expected: string) {
   return timingSafeEqual(valueHash, expectedHash)
 }
 
-function sign(payload: string) {
-  return createHmac('sha256', getSessionSecret())
-    .update(payload)
-    .digest('base64url')
-}
-
 export function isAdminConfigured() {
-  return Boolean(
-    process.env.ADMIN_PASSWORD &&
-      process.env.ADMIN_SESSION_SECRET &&
-      Buffer.byteLength(process.env.ADMIN_SESSION_SECRET) >= 32,
-  )
+  return isAdminCredentialConfigured(getAdminCredentials())
 }
 
 export function verifyAdminPassword(password: string) {
@@ -43,12 +49,22 @@ export function verifyAdminPassword(password: string) {
 }
 
 export async function createAdminSession() {
-  const expiresAt =
-    Math.floor(Date.now() / 1000) + ADMIN_SESSION_DURATION_SECONDS
-  const payload = String(expiresAt)
+  const collection = await getSessionCollection()
+  sessionIndexPromise ??= collection.createIndex(
+    { expiresAt: 1 },
+    { expireAfterSeconds: 0 },
+  ).catch((error: unknown) => {
+    sessionIndexPromise = undefined
+    throw error
+  })
+  await sessionIndexPromise
+
   const cookieStore = await cookies()
+  const credentials = getAdminCredentials()
+  const previousToken = cookieStore.get(ADMIN_SESSION_COOKIE_NAME)?.value
+  if (previousToken) await revokeAdminSession(collection, credentials, previousToken)
   const cookie = createAdminSessionCookie(
-    `${payload}.${sign(payload)}`,
+    await issueAdminSession(collection, credentials),
     process.env.NODE_ENV === 'production',
   )
   cookieStore.set(cookie.name, cookie.value, cookie.options)
@@ -57,19 +73,18 @@ export async function createAdminSession() {
 export async function hasAdminSession() {
   if (!isAdminConfigured()) return false
   const token = (await cookies()).get(ADMIN_SESSION_COOKIE_NAME)?.value
-  if (!token) return false
-
-  const [payload, signature, ...extra] = token.split('.')
-  if (!payload || !signature || extra.length) return false
-
-  const expiresAt = Number(payload)
-  if (!Number.isSafeInteger(expiresAt) || expiresAt <= Date.now() / 1000) {
-    return false
-  }
+  if (!token || !isAdminSessionToken(token)) return false
 
   try {
-    return equalSecret(signature, sign(payload))
-  } catch {
+    return await hasActiveAdminSession(await getSessionCollection(), getAdminCredentials(), token)
+  } catch (error) {
+    console.error('Failed to read admin session:', error)
     return false
   }
+}
+
+export async function deleteAdminSession() {
+  const token = (await cookies()).get(ADMIN_SESSION_COOKIE_NAME)?.value
+  if (!token || !isAdminSessionToken(token) || !isAdminConfigured()) return
+  await revokeAdminSession(await getSessionCollection(), getAdminCredentials(), token)
 }
