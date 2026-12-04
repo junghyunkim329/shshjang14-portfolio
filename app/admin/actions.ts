@@ -86,6 +86,8 @@ function parseExperience(formData: FormData): Experience | string {
     formData.getAll('attachmentKind'),
     formData.getAll('attachmentTitle'),
     formData.getAll('attachmentUrl'),
+    formData.getAll('attachmentPosition'),
+    headings.length,
   )
 
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {

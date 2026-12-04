@@ -5,11 +5,13 @@ import { Check, ChevronDown } from 'lucide-react'
 
 type AdminSelectProps<Value extends string> = Pick<
   Select.Root.Props<Value>,
-  'defaultValue' | 'name' | 'onValueChange' | 'required' | 'value'
+  'name' | 'required'
 > & {
   id?: string
   'aria-label'?: string
+  onValueChange: NonNullable<Select.Root.Props<Value>['onValueChange']>
   options: ReadonlyArray<{ value: Value; label: string }>
+  value: Value | null
 }
 
 export function AdminSelect<Value extends string>({

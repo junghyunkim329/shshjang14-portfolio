@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { ArrowDown, ArrowUp, Check, GripVertical, Plus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, GripVertical, ImagePlus, Plus, X } from 'lucide-react'
 import { uploadPresigned } from '@vercel/blob/client'
 import { useActionState, useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useRouter } from 'next/navigation'
@@ -21,8 +21,8 @@ import {
   isExperienceMedia,
   MAX_EXPERIENCE_MEDIA,
   type ExperienceAttachment,
-  type ExperienceAttachmentKind,
 } from '@/lib/experience-attachments'
+import { getPositionedMedia, interleaveExperienceContent } from '@/lib/experience-content'
 import { moveExperienceSection } from '@/lib/experience-sections'
 import { MAX_EXPERIENCE_TAGS, splitExperienceTags } from '@/lib/experience-tags'
 import { AdminSelect } from './admin-select'
@@ -31,6 +31,7 @@ const initialState: AdminActionState = {}
 const maximumCoverImageSize = 5 * 1024 * 1024
 const sectionLimit = 20
 const initialSectionCount = 3
+const mediaFileTypes = 'image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm'
 const referencePresets = [
   { title: 'GitHub', kind: 'link' },
   { title: 'Notion', kind: 'link' },
@@ -46,14 +47,6 @@ const activityOptions = EXPERIENCE_ACTIVITY_GROUPS.map((value) => ({
   value,
   label: value === '교내' ? '대내' : value,
 }))
-const attachmentLabels: Record<ExperienceAttachmentKind, string> = {
-  image: '사진/GIF',
-  video: '동영상',
-  pdf: 'PDF 링크',
-  presentation: 'PPT 링크',
-  link: 'URL 링크',
-}
-
 type EditableAttachment = ExperienceAttachment & { key: string }
 
 function createEditableAttachment(
@@ -75,21 +68,24 @@ export function ExperienceEditor({
     saveExperience,
     initialState,
   )
-  const [template, setTemplate] = useState<ExperienceTemplateId>(
-    experience?.template ?? 'project',
+  const [template, setTemplate] = useState<ExperienceTemplateId | null>(
+    experience?.template ?? null,
   )
-  const [sections, setSections] = useState(
-    (experience?.sections ?? createTemplateSections('project').slice(0, initialSectionCount)).map(
+  const [activityGroup, setActivityGroup] = useState(experience?.activityGroup ?? null)
+  const [blocks, setBlocks] = useState(() => interleaveExperienceContent(
+    (experience?.sections ?? []).map(
       (section, index) => ({ ...section, key: `section-${index}` }),
     ),
-  )
+    (experience?.attachments ?? []).filter(isExperienceMedia).map(createEditableAttachment),
+  ))
   const [image, setImage] = useState(experience?.image ?? '')
   const [tagInput, setTagInput] = useState(experience?.tags.join(', ') ?? '')
   const [ongoing, setOngoing] = useState(experience?.ongoing === true)
   const [published, setPublished] = useState(experience?.published !== false)
   const coverSection = useRef<HTMLElement>(null)
-  const [attachments, setAttachments] = useState<EditableAttachment[]>(() =>
-    (experience?.attachments ?? []).map(createEditableAttachment),
+  const mediaInput = useRef<HTMLInputElement>(null)
+  const [referenceAttachments, setReferenceAttachments] = useState<EditableAttachment[]>(() =>
+    (experience?.attachments ?? []).filter((attachment) => !isExperienceMedia(attachment)).map(createEditableAttachment),
   )
   const [uploading, setUploading] = useState(false)
   const [uploadingArea, setUploadingArea] = useState<
@@ -99,7 +95,10 @@ export function ExperienceEditor({
   const [uploadError, setUploadError] = useState('')
   const [attachmentUploadError, setAttachmentUploadError] = useState('')
   const router = useRouter()
-  const draggedSectionKey = useRef<string | null>(null)
+  const draggedBlockKey = useRef<string | null>(null)
+  const sections = blocks.flatMap((block) => block.kind === 'text' ? [block.section] : [])
+  const mediaAttachments = getPositionedMedia(blocks)
+  const attachments = [...mediaAttachments, ...referenceAttachments]
 
   useEffect(() => {
     if (state.success) router.push('/admin?status=saved')
@@ -109,16 +108,17 @@ export function ExperienceEditor({
     if (nextTemplate === template) return
 
     const defaultCount = experience ? undefined : initialSectionCount
-    const preserveSections = shouldPreserveTemplateSections(template, sections, defaultCount)
+    const preserveSections = template
+      ? shouldPreserveTemplateSections(template, sections, defaultCount)
+      : sections.length > 0
     setTemplate(nextTemplate)
     if (preserveSections) return
 
-    setSections(
-      createTemplateSections(nextTemplate).slice(0, defaultCount).map((section) => ({
-        ...section,
-        key: crypto.randomUUID(),
-      })),
-    )
+    const nextSections = createTemplateSections(nextTemplate).slice(0, defaultCount).map((section) => ({
+      ...section,
+      key: crypto.randomUUID(),
+    }))
+    setBlocks((current) => interleaveExperienceContent(nextSections, getPositionedMedia(current)))
   }
 
   async function uploadCoverImage(event: ChangeEvent<HTMLInputElement>) {
@@ -167,12 +167,13 @@ export function ExperienceEditor({
     }
   }
 
-  async function uploadAttachments(event: ChangeEvent<HTMLInputElement>) {
+  async function uploadAttachments(event: ChangeEvent<HTMLInputElement>, replacementKey?: string) {
     const input = event.currentTarget
     const files = Array.from(input.files ?? [])
-    if (!files.length) return
+    if (!files.length || uploading) return
 
-    if (mediaAttachments.length + files.length > MAX_EXPERIENCE_MEDIA) {
+    const remainingSlots = replacementKey ? 1 : MAX_EXPERIENCE_MEDIA - mediaAttachments.length
+    if (files.length > remainingSlots) {
       setAttachmentUploadError(
         `미디어는 최대 ${MAX_EXPERIENCE_MEDIA}개까지 등록할 수 있습니다.`,
       )
@@ -228,7 +229,12 @@ export function ExperienceEditor({
           title: item.file.name.replace(/\.[^.]+$/, ''),
           url: blob.url,
         })
-        setAttachments((current) => [...current, uploaded])
+        setBlocks((current) => replacementKey
+          ? current.map((block) => block.kind === 'media' && block.attachment.key === replacementKey
+            ? { ...block, attachment: { ...block.attachment, kind: uploaded.kind, url: uploaded.url } }
+            : block)
+          : [...current, { kind: 'media', attachment: uploaded }],
+        )
       }
     } catch (error) {
       console.error('Failed to upload experience attachments:', error)
@@ -243,7 +249,7 @@ export function ExperienceEditor({
   }
 
   function addLinkAttachment() {
-    setAttachments((current) => [
+    setReferenceAttachments((current) => [
       ...current,
       createEditableAttachment({ ...referencePresets[0], url: '' }),
     ])
@@ -254,7 +260,7 @@ export function ExperienceEditor({
     field: 'title' | 'url',
     value: string,
   ) {
-    setAttachments((current) =>
+    setReferenceAttachments((current) =>
       current.map((attachment) =>
         attachment.key === key
           ? { ...attachment, [field]: value }
@@ -264,17 +270,28 @@ export function ExperienceEditor({
   }
 
   function removeAttachment(key: string) {
-    setAttachments((current) => current.filter((attachment) => attachment.key !== key))
+    setReferenceAttachments((current) => current.filter((attachment) => attachment.key !== key))
   }
 
-  function moveDraggedSection(targetKey: string) {
-    const sourceKey = draggedSectionKey.current
-    draggedSectionKey.current = null
+  function getBlockKey(block: (typeof blocks)[number]) {
+    return block.kind === 'text' ? block.section.key : block.attachment.key
+  }
+
+  function updateSection(key: string, field: 'heading' | 'body', value: string) {
+    setBlocks((current) => current.map((block) => block.kind === 'text' && block.section.key === key
+      ? { ...block, section: { ...block.section, [field]: value } }
+      : block,
+    ))
+  }
+
+  function moveDraggedBlock(targetKey: string) {
+    const sourceKey = draggedBlockKey.current
+    draggedBlockKey.current = null
     if (!sourceKey || targetKey === sourceKey) return
 
-    setSections((current) => {
-      const source = current.findIndex((section) => section.key === sourceKey)
-      const target = current.findIndex((section) => section.key === targetKey)
+    setBlocks((current) => {
+      const source = current.findIndex((block) => getBlockKey(block) === sourceKey)
+      const target = current.findIndex((block) => getBlockKey(block) === targetKey)
       if (source === -1 || target === -1) return current
 
       const reordered = [...current]
@@ -283,14 +300,18 @@ export function ExperienceEditor({
     })
   }
 
-  const mediaAttachments = attachments.filter(isExperienceMedia)
   const selectedTags = splitExperienceTags(tagInput)
-  const referenceAttachments = attachments.filter((attachment) => !isExperienceMedia(attachment))
+  let contentNumber = 0
+  let mediaNumber = 0
   const showCoverPreview = !availableImages.includes(image) &&
     (/^https:\/\/\S+$/i.test(image) || /^\/(?![/\\])\S+$/.test(image))
 
   return (
     <form className="admin-form experience-editor" action={formAction} onSubmit={(event) => {
+      if (pending || uploading) {
+        event.preventDefault()
+        return
+      }
       if (image.trim()) return
       event.preventDefault()
       setUploadError('대표 이미지를 선택해주세요.')
@@ -304,13 +325,14 @@ export function ExperienceEditor({
           <input name="attachmentKind" type="hidden" value={attachment.kind} />
           <input name="attachmentTitle" type="hidden" value={attachment.title} />
           <input name="attachmentUrl" type="hidden" value={attachment.url} />
+          <input name="attachmentPosition" type="hidden" value={attachment.afterSection ?? ''} />
         </div>
       ))}
 
       <section className="admin-editor-section" aria-labelledby="admin-basic-title">
         <header>
           <h2 id="admin-basic-title">기본 정보</h2>
-          <span className="admin-form-step" aria-label="5개 섹션 중 1번째">1 / 5</span>
+          <span className="admin-form-step" aria-label="4개 섹션 중 1번째">1 / 4</span>
           <p>포트폴리오 카드와 상세 페이지 상단에 표시됩니다.</p>
         </header>
         <div className="admin-form-grid">
@@ -328,7 +350,14 @@ export function ExperienceEditor({
           </label>
           <div className="admin-select-field">
             <label htmlFor="admin-activity-group"><span>활동 구분 {(!experience || experience.activityGroup) && <RequiredMark />}</span></label>
-            <AdminSelect id="admin-activity-group" name="activityGroup" defaultValue={experience?.activityGroup ?? null} options={activityOptions} required={!experience || Boolean(experience.activityGroup)} />
+            <AdminSelect
+              id="admin-activity-group"
+              name="activityGroup"
+              onValueChange={setActivityGroup}
+              options={activityOptions}
+              required={!experience || Boolean(experience.activityGroup)}
+              value={activityGroup}
+            />
           </div>
           <div className="admin-select-field">
             <label htmlFor="admin-experience-template"><span>경험 유형 <RequiredMark /></span></label>
@@ -389,7 +418,7 @@ export function ExperienceEditor({
       <section className="admin-editor-section" aria-labelledby="admin-cover-title" ref={coverSection} tabIndex={-1}>
         <header>
           <h2 id="admin-cover-title">미디어</h2>
-          <span className="admin-form-step" aria-label="5개 섹션 중 2번째">2 / 5</span>
+          <span className="admin-form-step" aria-label="4개 섹션 중 2번째">2 / 4</span>
           <p>목록 카드의 썸네일과 상세 페이지 상단에 표시됩니다.</p>
         </header>
         <p className="admin-cover-label">대표 이미지 <RequiredMark /></p>
@@ -443,167 +472,184 @@ export function ExperienceEditor({
       <section className="admin-editor-section" aria-labelledby="admin-content-title">
         <header>
           <h2 id="admin-content-title">경험 내용</h2>
-          <span className="admin-form-step" aria-label="5개 섹션 중 3번째">3 / 5</span>
-          <p>소제목과 본문을 입력하고, 손잡이를 끌거나 화살표를 눌러 순서를 바꿀 수 있습니다.</p>
+          <span className="admin-form-step" aria-label="4개 섹션 중 3번째">3 / 4</span>
+          <p>본문과 미디어를 추가하고, 손잡이를 끌거나 화살표를 눌러 순서를 바꿀 수 있습니다.</p>
         </header>
         <div className="admin-section-list">
-          {sections.map((section, index) => (
-            <div
-              aria-label={`내용 ${index + 1}`}
-              className="admin-section-fieldset"
-              key={section.key}
-              onDragOver={(event) => {
-                if (draggedSectionKey.current) event.preventDefault()
-              }}
-              onDrop={(event) => {
-                if (!draggedSectionKey.current) return
-                event.preventDefault()
-                moveDraggedSection(section.key)
-              }}
-              role="group"
-            >
-              <div className="admin-section-toolbar">
-                <span>
-                  {sections.length > 1 && (
-                    <span
-                      aria-hidden="true"
-                      className="admin-drag-handle"
-                      draggable
-                      onDragEnd={() => { draggedSectionKey.current = null }}
-                      onDragStart={(event) => {
-                        draggedSectionKey.current = section.key
-                        event.dataTransfer.effectAllowed = 'move'
-                        event.dataTransfer.setData('text/plain', '')
-                      }}
-                    >
-                      <GripVertical size={15} />
-                    </span>
-                  )}
-                  내용 {index + 1}
-                </span>
-                {sections.length > 1 && (
+          {blocks.map((block, index) => {
+            const key = getBlockKey(block)
+            const label = block.kind === 'text' ? `내용 ${++contentNumber}` : `미디어 ${++mediaNumber}`
+            return (
+              <div
+                aria-label={label}
+                className="admin-section-fieldset"
+                key={key}
+                onDragOver={(event) => {
+                  if (draggedBlockKey.current) event.preventDefault()
+                }}
+                onDrop={(event) => {
+                  if (!draggedBlockKey.current) return
+                  event.preventDefault()
+                  moveDraggedBlock(key)
+                }}
+                role="group"
+              >
+                <div className="admin-section-toolbar">
+                  <span>
+                    {blocks.length > 1 && (
+                      <span
+                        aria-hidden="true"
+                        className="admin-drag-handle"
+                        draggable
+                        onDragEnd={() => { draggedBlockKey.current = null }}
+                        onDragStart={(event) => {
+                          draggedBlockKey.current = key
+                          event.dataTransfer.effectAllowed = 'move'
+                          event.dataTransfer.setData('text/plain', '')
+                        }}
+                      >
+                        <GripVertical size={15} />
+                      </span>
+                    )}
+                    {label}
+                  </span>
                   <div className="admin-section-actions">
-                    <button
-                      aria-label={`내용 ${index + 1} 위로 이동`}
-                      className="admin-icon-button"
-                      disabled={index === 0}
-                      onClick={() => setSections((current) => moveExperienceSection(current, index, -1))}
-                      type="button"
-                    >
-                      <ArrowUp size={16} aria-hidden="true" />
-                    </button>
-                    <button
-                      aria-label={`내용 ${index + 1} 아래로 이동`}
-                      className="admin-icon-button"
-                      disabled={index === sections.length - 1}
-                      onClick={() => setSections((current) => moveExperienceSection(current, index, 1))}
-                      type="button"
-                    >
-                      <ArrowDown size={16} aria-hidden="true" />
-                    </button>
-                    <button
-                      aria-label={`내용 ${index + 1} 삭제`}
-                      className="admin-icon-button admin-row-delete"
-                      onClick={() => setSections((current) => current.filter((item) => item.key !== section.key))}
-                      type="button"
-                    >
-                      <X size={16} aria-hidden="true" />
-                    </button>
+                    {blocks.length > 1 && (
+                      <>
+                        <button
+                          aria-label={`${label} 위로 이동`}
+                          className="admin-icon-button"
+                          disabled={index === 0}
+                          onClick={() => setBlocks((current) => moveExperienceSection(current, index, -1))}
+                          type="button"
+                        >
+                          <ArrowUp size={16} aria-hidden="true" />
+                        </button>
+                        <button
+                          aria-label={`${label} 아래로 이동`}
+                          className="admin-icon-button"
+                          disabled={index === blocks.length - 1}
+                          onClick={() => setBlocks((current) => moveExperienceSection(current, index, 1))}
+                          type="button"
+                        >
+                          <ArrowDown size={16} aria-hidden="true" />
+                        </button>
+                      </>
+                    )}
+                    {(block.kind === 'media' || sections.length > 1) && (
+                      <button
+                        aria-label={`${label} 삭제`}
+                        className="admin-icon-button admin-row-delete"
+                        disabled={block.kind === 'media' && uploading}
+                        onClick={() => setBlocks((current) => current.filter((item) => getBlockKey(item) !== key))}
+                        type="button"
+                      >
+                        <X size={16} aria-hidden="true" />
+                      </button>
+                    )}
                   </div>
+                </div>
+                {block.kind === 'text' ? (
+                  <>
+                    <label>
+                      소제목
+                      <input
+                        name="sectionHeading"
+                        onChange={(event) => updateSection(key, 'heading', event.currentTarget.value)}
+                        required
+                        value={block.section.heading}
+                      />
+                    </label>
+                    <label>
+                      본문
+                      <textarea
+                        name="sectionBody"
+                        onChange={(event) => updateSection(key, 'body', event.currentTarget.value)}
+                        required
+                        rows={3}
+                        value={block.section.body}
+                      />
+                    </label>
+                  </>
+                ) : (
+                  <>
+                    <label className="admin-upload-zone admin-block-media">
+                      {block.attachment.kind === 'image'
+                        ? <img src={block.attachment.url} alt="" loading="lazy" />
+                        : <video src={block.attachment.url} muted playsInline preload="metadata" />}
+                      <input
+                        accept={mediaFileTypes}
+                        aria-label={`${label} 파일 교체`}
+                        disabled={uploading}
+                        onChange={(event) => uploadAttachments(event, key)}
+                        type="file"
+                      />
+                    </label>
+                    <label>
+                      {block.attachment.kind === 'image' ? '이미지 설명' : '동영상 설명'}
+                      <input
+                        onChange={(event) => {
+                          const title = event.currentTarget.value
+                          setBlocks((current) => current.map((item) => item.kind === 'media' && item.attachment.key === key
+                            ? { ...item, attachment: { ...item.attachment, title } }
+                            : item,
+                          ))
+                        }}
+                        required
+                        value={block.attachment.title}
+                      />
+                    </label>
+                  </>
                 )}
               </div>
-              <label>
-                소제목
-                <input
-                  name="sectionHeading"
-                  onChange={(event) => {
-                    const heading = event.currentTarget.value
-                    setSections((current) =>
-                      current.map((item) => item.key === section.key ? { ...item, heading } : item),
-                    )
-                  }}
-                  required
-                  value={section.heading}
-                />
-              </label>
-              <label>
-                본문
-                <textarea
-                  name="sectionBody"
-                  onChange={(event) => {
-                    const body = event.currentTarget.value
-                    setSections((current) =>
-                      current.map((item) => item.key === section.key ? { ...item, body } : item),
-                    )
-                  }}
-                  required
-                  rows={3}
-                  value={section.body}
-                />
-              </label>
-            </div>
-          ))}
-          <button
-            className="admin-secondary-button admin-add-section"
-            disabled={sections.length >= sectionLimit}
-            onClick={() => setSections((current) => [
-              ...current,
-              { heading: '', body: '', key: crypto.randomUUID() },
-            ])}
-            type="button"
-          >
-            <Plus size={15} aria-hidden="true" /> 내용 추가
-          </button>
-        </div>
-      </section>
-
-      <section className="admin-editor-section" aria-labelledby="admin-media-title">
-        <header>
-          <h2 id="admin-media-title">미디어</h2>
-          <span className="admin-form-step" aria-label="5개 섹션 중 4번째">4 / 5</span>
-          <p>여러 파일을 한 번에 선택할 수 있습니다. 사진 5MB, GIF 10MB, MP4·WebM 동영상 50MB 이하만 가능합니다.</p>
-        </header>
-        <p className="admin-field-hint">{mediaAttachments.length} / {MAX_EXPERIENCE_MEDIA}</p>
-        <input
-          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm"
-          aria-label="미디어 파일 선택"
-          disabled={uploading || mediaAttachments.length >= MAX_EXPERIENCE_MEDIA}
-          multiple
-          onChange={uploadAttachments}
-          type="file"
-        />
-        {uploadingArea === 'attachments' && (
-          <span className="admin-field-hint" role="status">첨부 파일 업로드 중... {uploadProgress}%</span>
-        )}
-        {attachmentUploadError && <p className="admin-image-upload-error" role="alert">{attachmentUploadError}</p>}
-        {mediaAttachments.map((attachment, index) => (
-          <div className="admin-media-row" key={attachment.key}>
-            {attachment.kind === 'image' && <img src={attachment.url} alt="" />}
-            {attachment.kind === 'video' && <video src={attachment.url} muted preload="metadata" />}
-            <label>
-              미디어 {index + 1} 이름
-              <input
-                onChange={(event) => updateAttachment(attachment.key, 'title', event.currentTarget.value)}
-                required
-                value={attachment.title}
-              />
-            </label>
+            )
+          })}
+          <div className="admin-content-add-actions">
             <button
-              aria-label={`${attachmentLabels[attachment.kind]} ${index + 1} 삭제`}
-              className="admin-icon-button admin-row-delete"
-              onClick={() => removeAttachment(attachment.key)}
+              className="admin-secondary-button admin-add-section"
+              disabled={sections.length >= sectionLimit}
+              onClick={() => setBlocks((current) => [
+                ...current,
+                { kind: 'text', section: { heading: '', body: '', key: crypto.randomUUID() } },
+              ])}
               type="button"
             >
-              <X size={16} aria-hidden="true" />
+              <Plus size={15} aria-hidden="true" /> 내용 추가
+            </button>
+            <button
+              className="admin-secondary-button admin-add-section"
+              disabled={uploading || mediaAttachments.length >= MAX_EXPERIENCE_MEDIA}
+              onClick={() => mediaInput.current?.click()}
+              type="button"
+            >
+              <ImagePlus size={15} aria-hidden="true" /> 미디어 추가
             </button>
           </div>
-        ))}
+          <input
+            accept={mediaFileTypes}
+            aria-label="미디어 파일 선택"
+            disabled={uploading || mediaAttachments.length >= MAX_EXPERIENCE_MEDIA}
+            hidden
+            multiple
+            onChange={uploadAttachments}
+            ref={mediaInput}
+            type="file"
+          />
+          <p className="admin-field-hint">
+            미디어 {mediaAttachments.length}/{MAX_EXPERIENCE_MEDIA}개 · 사진 5MB, GIF 10MB, MP4·WebM 50MB 이하
+            {mediaAttachments.length > 0 && ' · 미리보기를 클릭하면 파일을 교체할 수 있습니다.'}
+          </p>
+          {uploadingArea === 'attachments' && (
+            <span className="admin-field-hint" role="status">미디어 업로드 중... {uploadProgress}%</span>
+          )}
+          {attachmentUploadError && <p className="admin-image-upload-error" role="alert">{attachmentUploadError}</p>}
+        </div>
       </section>
 
       <section className="admin-editor-section" aria-labelledby="admin-references-title">
         <header>
           <h2 id="admin-references-title">참고 자료</h2>
-          <span className="admin-form-step" aria-label="5개 섹션 중 5번째">5 / 5</span>
+          <span className="admin-form-step" aria-label="4개 섹션 중 4번째">4 / 4</span>
           <p>GitHub · Notion · PPT · PDF를 고르거나 직접 입력으로 이름을 지정할 수 있습니다.</p>
         </header>
         {referenceAttachments.map((attachment, index) => {
@@ -613,7 +659,7 @@ export function ExperienceEditor({
               <div>
                 <AdminSelect aria-label={`참고 자료 ${index + 1} 유형`} value={preset?.title ?? ''} options={referenceOptions} onValueChange={(value) => {
                   const choice = referencePresets.find(({ title }) => title === value)
-                  setAttachments((current) => current.map((item) =>
+                  setReferenceAttachments((current) => current.map((item) =>
                     item.key === attachment.key ? { ...item, ...(choice ?? { title: '' }) } : item,
                   ))
                 }} />

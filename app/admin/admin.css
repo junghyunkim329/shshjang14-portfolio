@@ -224,6 +224,16 @@
   margin-inline: auto;
 }
 
+.admin-editor-shell {
+  --admin-shell-max-width: 960px;
+}
+
+@media (min-width: 741px) {
+  .admin-editor-shell {
+    --admin-shell-gutter: clamp(20px, 7.5vw, 96px);
+  }
+}
+
 .admin-nav-bar {
   margin-bottom: 28px;
   background: var(--admin-bg);
@@ -944,7 +954,6 @@ html:has(.experience-editor) {
   color: var(--admin-muted);
 }
 
-.admin-media-row,
 .admin-reference-row {
   min-width: 0;
   display: grid;
@@ -952,8 +961,25 @@ html:has(.experience-editor) {
   gap: 10px;
 }
 
-.admin-media-row {
-  grid-template-columns: 72px minmax(0, 1fr) auto;
+.admin-content-add-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-form .admin-block-media {
+  min-height: 96px;
+  justify-content: center;
+  padding: 0;
+  background: var(--admin-bg);
+}
+
+.admin-block-media :is(img, video) {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  border-radius: var(--admin-radius);
+  object-fit: contain;
 }
 
 .admin-reference-row {
@@ -963,15 +989,7 @@ html:has(.experience-editor) {
 }
 
 .admin-reference-row:has(> .admin-reference-name) {
-  grid-template-columns: var(--reference-type-width) minmax(0, 1fr) minmax(0, 1.5fr) auto;
-}
-
-.admin-media-row :is(img, video) {
-  width: 72px;
-  aspect-ratio: 1;
-  object-fit: contain;
-  border-radius: var(--admin-radius);
-  background: var(--admin-bg);
+  grid-template-columns: repeat(2, var(--reference-type-width)) minmax(0, 1fr) auto;
 }
 
 .admin-editor-footer {

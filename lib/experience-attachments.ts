@@ -15,6 +15,7 @@ export type ExperienceAttachment = {
   kind: ExperienceAttachmentKind
   title: string
   url: string
+  afterSection?: number
 }
 
 export function isExperienceMedia({ kind }: Pick<ExperienceAttachment, 'kind'>) {
@@ -96,8 +97,11 @@ export function parseExperienceAttachments(
   kinds: unknown[],
   titles: unknown[],
   urls: unknown[],
+  positions: unknown[] = [],
+  sectionCount = 0,
 ): ExperienceAttachment[] | string {
-  if (kinds.length !== titles.length || kinds.length !== urls.length) {
+  if (kinds.length !== titles.length || kinds.length !== urls.length ||
+      (positions.length !== 0 && kinds.length !== positions.length)) {
     return '첨부 자료 정보가 올바르지 않습니다.'
   }
   const attachments: ExperienceAttachment[] = []
@@ -120,7 +124,15 @@ export function parseExperienceAttachments(
       return '첨부 자료 주소는 https://로 시작해야 합니다.'
     }
 
-    const attachment = { kind, title, url }
+    const attachment: ExperienceAttachment = { kind, title, url }
+    const position = positions[index]
+    if (position !== undefined && position !== '') {
+      if (!isExperienceMedia(attachment) || typeof position !== 'string' ||
+          !/^\d+$/.test(position) || Number(position) > sectionCount) {
+        return '미디어 위치가 올바르지 않습니다.'
+      }
+      attachment.afterSection = Number(position)
+    }
     if (isExperienceMedia(attachment)) {
       mediaCount += 1
       if (mediaCount > MAX_EXPERIENCE_MEDIA) {
@@ -146,7 +158,14 @@ export function normalizeExperienceAttachments(
         [candidate.title],
         [candidate.url],
       )
-      return typeof parsed === 'string' ? [] : parsed
+      if (typeof parsed === 'string') return []
+      const [attachment] = parsed
+      const position = candidate.afterSection
+      if (isExperienceMedia(attachment) && typeof position === 'number' &&
+          Number.isSafeInteger(position) && position >= 0) {
+        attachment.afterSection = position
+      }
+      return [attachment]
     })
 
   const legacyReference = getLegacyReferenceAttachment(referenceLink)

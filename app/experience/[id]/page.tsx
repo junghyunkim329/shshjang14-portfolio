@@ -6,6 +6,8 @@ import { ExperienceBackButton } from '@/components/experience-back-button'
 import { PortfolioImage } from '@/components/portfolio-image'
 import { SiteFooter, SiteHeader } from '@/components/site-header'
 import { hasAdminSession } from '@/lib/admin-auth'
+import { isExperienceMedia, type ExperienceAttachment } from '@/lib/experience-attachments'
+import { interleaveExperienceContent } from '@/lib/experience-content'
 import { getExperience } from '@/lib/experiences'
 import { getExperienceTemplateLabel } from '@/lib/experience-templates'
 import {
@@ -44,6 +46,10 @@ export default async function ExperienceDetail({
     hasAdminSession(),
   ])
   if (!experience) notFound()
+
+  const inlineMedia = experience.attachments.filter(isInlineMedia)
+  const content = interleaveExperienceContent(experience.sections, inlineMedia)
+  const attachments = experience.attachments.filter((attachment) => !isInlineMedia(attachment))
   return (
     <>
       <SiteHeader />
@@ -68,52 +74,21 @@ export default async function ExperienceDetail({
           />
         </div>
         <div className="article-body">
-          {experience.sections.slice(0).map((section) => (
-            <section key={section.heading}>
-              <h2>{section.heading}</h2>
-              <p>{section.body}</p>
+          {content.map((block, index) => block.kind === 'text' ? (
+            <section key={index}>
+              <h2>{block.section.heading}</h2>
+              <p>{block.section.body}</p>
             </section>
+          ) : (
+            <ArticleMedia attachment={block.attachment} inline key={index} />
           ))}
-          {/* {experience.sections.slice(2).map((section) => (
-            <section key={section.heading}>
-              <h2>{section.heading}</h2>
-              <p>{section.body}</p>
-            </section>
-          ))} */}
-          {experience.attachments.length > 0 && (
+          {attachments.length > 0 && (
             <section className="article-attachments">
               <h2>첨부 자료</h2>
               <div className="article-attachment-list">
-                {experience.attachments.map((attachment, index) => {
+                {attachments.map((attachment, index) => {
                   const key = `${attachment.kind}-${attachment.url}-${index}`
-                  if (attachment.kind === 'image') {
-                    return (
-                      <figure className="article-attachment-media" key={key}>
-                        <img
-                          src={attachment.url}
-                          alt={attachment.title}
-                          decoding="async"
-                          loading="lazy"
-                        />
-                        <figcaption>{attachment.title}</figcaption>
-                      </figure>
-                    )
-                  }
-                  if (attachment.kind === 'video') {
-                    return (
-                      <figure className="article-attachment-media" key={key}>
-                        <video
-                          controls
-                          playsInline
-                          preload="metadata"
-                          src={attachment.url}
-                        >
-                          브라우저가 동영상 재생을 지원하지 않습니다.
-                        </video>
-                        <figcaption>{attachment.title}</figcaption>
-                      </figure>
-                    )
-                  }
+                  if (isExperienceMedia(attachment)) return <ArticleMedia attachment={attachment} key={key} />
                   return (
                     <a
                       className="article-attachment-link"
@@ -151,5 +126,30 @@ export default async function ExperienceDetail({
       </main>
       <SiteFooter />
     </>
+  )
+}
+
+
+function isInlineMedia(attachment: ExperienceAttachment) {
+  return isExperienceMedia(attachment) && attachment.afterSection !== undefined
+}
+
+function ArticleMedia({ attachment, inline = false }: { attachment: ExperienceAttachment; inline?: boolean }) {
+  return (
+    <figure className={inline ? 'article-attachment-media article-inline-media' : 'article-attachment-media'}>
+      {attachment.kind === 'image' ? (
+        <img
+          src={attachment.url}
+          alt={attachment.title}
+          decoding="async"
+          loading="lazy"
+        />
+      ) : (
+        <video controls playsInline preload="metadata" src={attachment.url}>
+          브라우저가 동영상 재생을 지원하지 않습니다.
+        </video>
+      )}
+      <figcaption>{attachment.title}</figcaption>
+    </figure>
   )
 }

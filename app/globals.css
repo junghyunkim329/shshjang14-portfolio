@@ -508,6 +508,9 @@ body:has(nextjs-portal) .article-edit-button {
 .article-attachment-media {
   margin: 0;
 }
+.article-inline-media {
+  margin-bottom: 46px;
+}
 .article-attachment-media img,
 .article-attachment-media video {
   display: block;
@@ -516,6 +519,9 @@ body:has(nextjs-portal) .article-edit-button {
   border-radius: 12px;
   background: #111;
   object-fit: contain;
+}
+.article-inline-media img {
+  border-radius: 0;
 }
 .article-attachment-media figcaption {
   margin-top: 9px;
