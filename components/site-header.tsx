@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import { FaBookOpen, FaEnvelope, FaGithub } from 'react-icons/fa'
+import { BackToTop } from '@/components/back-to-top'
 
 export function SiteHeader() {
   return (
-    <header className="site-header">
+    <header className="site-header" id="page-start" tabIndex={-1}>
       <div className="site-container">
         <a className="skip-link" href="#top">
           본문으로 건너뛰기
@@ -61,6 +62,7 @@ export function SiteFooter() {
           </a>
         </div>
       </div>
+      <BackToTop />
     </footer>
   )
 }

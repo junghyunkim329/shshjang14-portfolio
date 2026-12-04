@@ -412,9 +412,9 @@ main {
   margin-inline: auto;
   line-height: 1.55;
 }
-.article-edit-button {
+.article-edit-button,
+.back-to-top {
   position: fixed;
-  right: calc(24px + env(safe-area-inset-right, 0px));
   bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   z-index: 10;
   display: grid;
@@ -426,7 +426,38 @@ main {
   background: var(--surface);
   box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
 }
-.article-edit-button:hover {
+.article-edit-button {
+  left: calc(24px + env(safe-area-inset-left, 0px));
+}
+body:has(nextjs-portal) .article-edit-button {
+  bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+}
+.back-to-top {
+  right: calc(24px + env(safe-area-inset-right, 0px));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease,
+    visibility 0s linear 180ms;
+}
+.back-to-top[data-visible='true'] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top {
+    transform: none;
+    transition: none;
+  }
+}
+.article-edit-button:hover,
+.back-to-top:hover {
   border-color: var(--border-strong);
   background: var(--surface-muted);
 }
@@ -528,7 +559,7 @@ main {
 }
 .site-footer {
   border-top: 1px solid #ddd;
-  padding: 54px 0;
+  padding: 54px 0 76px;
   font-size: 20px;
 }
 .site-footer .site-container {
