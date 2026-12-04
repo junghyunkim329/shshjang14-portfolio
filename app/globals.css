@@ -172,11 +172,6 @@ main {
   background: var(--accent);
   padding: 82px 0 116px;
 }
-.card-grid {
-  max-width: 1160px;
-  margin-left: auto;
-  margin-right: auto;
-}
 .resume {
   background: var(--surface);
   padding: 66px 0 100px;
@@ -206,80 +201,13 @@ main {
   list-style: none;
   overflow-wrap: anywhere;
 }
-.resume .card-grid {
-  margin-top: 20px;
+.resume .experience-rows {
+  max-width: var(--content-width);
+  margin-inline: auto;
 }
 .resume .experience-empty {
   max-width: var(--content-width);
   margin: 20px auto 0;
-}
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 366px));
-  gap: 30px;
-}
-.interests .card-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  justify-content: center;
-}
-.experience-card {
-  display: block;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  background: var(--surface);
-  color: inherit;
-  text-decoration: none;
-  box-shadow: 0 6px 13px rgb(0 0 0 / 6%);
-}
-.experience-card-link {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-.experience-card-image {
-  position: relative;
-  width: 100%;
-  height: 235px;
-  overflow: hidden;
-}
-.experience-card-image img {
-  object-fit: contain;
-  object-position: center;
-}
-.experience-card-image img.experience-card-image-cover {
-  object-fit: cover;
-}
-.card-copy {
-  padding: 25px 24px 28px;
-  min-height: 220px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.experience-type-badge {
-  margin-bottom: 12px;
-  padding: 5px 9px;
-  border-radius: 999px;
-  background: #f1f1ef;
-  color: var(--ink-subtle);
-  font-size: 12px;
-  font-weight: 700;
-}
-.card-copy h2 {
-  font-size: 23px;
-  letter-spacing: -0.04em;
-  margin: 0 0 12px;
-}
-.card-copy p {
-  color: var(--muted);
-  line-height: 1.4;
-  font-size: 17px;
-  margin: 0;
-}
-.card-details-link {
-  margin-top: auto;
-  font-size: 17px;
 }
 .experience-page {
   padding: 120px 0 145px;
@@ -404,7 +332,7 @@ main {
   color: #795033;
   font-weight: 700;
 }
-.experience-row-copy h2 {
+.experience-row-title {
   margin: 0;
   font-size: 22px;
   font-weight: 700;
@@ -630,11 +558,6 @@ main {
   height: 22px;
   stroke-width: 1.8;
 }
-@media (max-width: 1200px) {
-  .card-grid {
-    max-width: none;
-  }
-}
 @media (min-width: 701px) and (max-width: 1024px) {
   .about {
     padding: 80px 0 90px;
@@ -657,27 +580,6 @@ main {
   .interests {
     padding-top: 64px;
     padding-bottom: 90px;
-  }
-  .card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-  }
-  .interests .card-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .experience-card-image {
-    height: 200px;
-  }
-  .card-copy {
-    min-height: 190px;
-    padding: 22px 20px 24px;
-  }
-  .card-copy h2 {
-    font-size: 20px;
-  }
-  .card-copy p,
-  .card-details-link {
-    font-size: 15px;
   }
   .experience-page {
     padding-top: 80px;
@@ -754,32 +656,8 @@ main {
   .resume-projects-title {
     margin-top: 48px;
   }
-  .resume .card-grid {
-    margin-top: 20px;
-  }
   .resume .experience-empty {
     margin-top: 20px;
-  }
-  .card-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-  .interests .card-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .experience-card-image {
-    height: 172px;
-  }
-  .card-copy {
-    min-height: 160px;
-    padding: 20px 16px;
-  }
-  .card-copy h2 {
-    font-size: 18px;
-  }
-  .card-copy p,
-  .card-details-link {
-    font-size: 14px;
   }
   .experience-page {
     padding: 84px 0 90px;
@@ -789,7 +667,7 @@ main {
     gap: 12px;
     padding: 16px 0;
   }
-  .experience-row-copy h2 {
+  .experience-row-title {
     font-size: 18px;
   }
   .experience-row-copy p {

@@ -24,7 +24,7 @@ function createExperience(
   }
 }
 
-test('선택한 경험을 선택 순서대로 최대 3개 표시한다', () => {
+test('선택한 경험을 시작일 최신순으로 최대 3개 표시한다', () => {
   const experiences = [
     createExperience('first', 'activity', '2025-01-01'),
     createExperience('second', 'project', '2025-02-01'),
@@ -39,7 +39,7 @@ test('선택한 경험을 선택 순서대로 최대 3개 표시한다', () => {
       'fourth',
       'second',
     ]).map(({ id }) => id),
-    ['third', 'first', 'fourth'],
+    ['fourth', 'third', 'first'],
   )
 })
 

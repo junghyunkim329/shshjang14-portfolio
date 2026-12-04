@@ -1,6 +1,12 @@
 import type { Experience } from './experiences'
 import { toDateInputValue } from './experience-dates.ts'
 
+function compareByNewestStart(first: Experience, second: Experience) {
+  const firstDate = toDateInputValue(first.startDate ?? first.date)
+  const secondDate = toDateInputValue(second.startDate ?? second.date)
+  return secondDate.localeCompare(firstDate)
+}
+
 export function selectHomepageExperiences(
   allExperiences: Experience[],
   featuredIds: string[],
@@ -13,15 +19,11 @@ export function selectHomepageExperiences(
       .map((id) => experiencesById.get(id))
       .filter((experience): experience is Experience => Boolean(experience))
       .slice(0, 3)
-    if (selected.length > 0) return selected
+    if (selected.length > 0) return selected.sort(compareByNewestStart)
   }
 
   return allExperiences
     .filter((experience) => experience.template === 'project')
-    .sort((first, second) => {
-      const firstDate = toDateInputValue(first.startDate ?? first.date)
-      const secondDate = toDateInputValue(second.startDate ?? second.date)
-      return secondDate.localeCompare(firstDate)
-    })
+    .sort(compareByNewestStart)
     .slice(0, 3)
 }

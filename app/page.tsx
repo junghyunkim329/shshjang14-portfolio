@@ -1,4 +1,4 @@
-import { ExperienceCard } from '@/components/experience-card'
+import { ExperienceRows } from '@/components/experience-rows'
 import { PortfolioImage } from '@/components/portfolio-image'
 import { SiteFooter, SiteHeader } from '@/components/site-header'
 import {
@@ -137,11 +137,7 @@ export default async function Home() {
           </div>
           <h2 className="resume-projects-title">주요 프로젝트</h2>
           {experiences.length ? (
-            <div className="card-grid">
-              {experiences.map((experience) => (
-                <ExperienceCard key={experience.id} experience={experience} />
-              ))}
-            </div>
+            <ExperienceRows experiences={experiences} titleElement="h3" />
           ) : (
             <p className="experience-empty">아직 등록된 경험이 없습니다.</p>
           )}
