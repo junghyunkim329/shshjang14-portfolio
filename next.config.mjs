@@ -15,26 +15,29 @@ const nextConfig = {
     ],
   },
   async headers() {
+    const connectSources = "connect-src 'self' https://*.blob.vercel-storage.com"
+    const contentSecurityPolicy = (connectSrc) => [
+      "default-src 'self'",
+      "base-uri 'self'",
+      connectSrc,
+      "font-src 'self' data:",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+      "img-src 'self' data: blob: https:",
+      "media-src 'self' blob: https:",
+      "object-src 'none'",
+      "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''),
+      "style-src 'self' 'unsafe-inline'",
+      ...(process.env.NODE_ENV === 'development' ? [] : ['upgrade-insecure-requests']),
+    ].join('; ')
+
     return [
       {
         source: '/(.*)',
         headers: [
           {
             key: 'Content-Security-Policy',
-            value: [
-              "default-src 'self'",
-              "base-uri 'self'",
-              "connect-src 'self' https://*.blob.vercel-storage.com",
-              "font-src 'self' data:",
-              "form-action 'self'",
-              "frame-ancestors 'none'",
-              "img-src 'self' data: blob: https:",
-              "media-src 'self' blob: https:",
-              "object-src 'none'",
-              "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''),
-              "style-src 'self' 'unsafe-inline'",
-              ...(process.env.NODE_ENV === 'development' ? [] : ['upgrade-insecure-requests']),
-            ].join('; '),
+            value: contentSecurityPolicy(connectSources),
           },
           {
             key: 'Permissions-Policy',
@@ -51,6 +54,13 @@ const nextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'DENY' },
         ],
+      },
+      {
+        source: '/admin',
+        headers: [{
+          key: 'Content-Security-Policy',
+          value: contentSecurityPolicy(`${connectSources} https://vercel.com/api/blob/`),
+        }],
       },
     ]
   },

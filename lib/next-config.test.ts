@@ -54,3 +54,16 @@ test('개발용 CSP 예외는 운영 응답에 적용되지 않는다', async ()
     else environmentVariables.NODE_ENV = originalNodeEnv
   }
 })
+
+test('Vercel Blob 업로드 API는 관리자 화면의 CSP에서만 허용한다', async () => {
+  const getHeaders = nextConfig.headers
+  assert.ok(getHeaders)
+  const rules = await getHeaders()
+  const getPolicy = (source: string) => rules.find((rule) => rule.source === source)
+    ?.headers.find(({ key }) => key === 'Content-Security-Policy')?.value
+  const uploadEndpoint = 'https://vercel.com/api/blob/'
+
+  assert.ok(getPolicy('/admin')?.split('; ').find((directive) => directive.startsWith('connect-src '))
+    ?.split(' ').includes(uploadEndpoint))
+  assert.ok(!getPolicy('/(.*)')?.includes(uploadEndpoint))
+})
