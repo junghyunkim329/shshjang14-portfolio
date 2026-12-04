@@ -5,6 +5,7 @@ import { AdminLoginForm } from './admin-login-form'
 import { FeaturedExperiencesForm } from './featured-experiences-form'
 import { ExperienceEditor } from './experience-editor'
 import { BackToTop } from '@/components/back-to-top'
+import { adminExperienceHref } from '@/lib/admin-experience-navigation'
 import { hasAdminSession, isAdminConfigured } from '@/lib/admin-auth'
 import {
   getDatabaseExperiences,
@@ -25,7 +26,7 @@ export const dynamic = 'force-dynamic'
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ edit?: string; new?: string; status?: string }>
+  searchParams: Promise<{ edit?: string; new?: string; status?: string; q?: string | string[] }>
 }) {
   if (!(await hasAdminSession())) {
     return (
@@ -52,6 +53,8 @@ export default async function AdminPage({
 
   const params = await searchParams
   const showEditor = params.new === '1' || Boolean(params.edit)
+  const search = (Array.isArray(params.q) ? params.q[0] : params.q) ?? ''
+  const listHref = adminExperienceHref(search)
   let experiences: Experience[] = []
   let featuredIds: string[] = []
   let availableImages: string[] = []
@@ -83,7 +86,7 @@ export default async function AdminPage({
     <main className={`admin-page ${showEditor ? 'admin-editor-page' : 'admin-dashboard'}`} id="top">
       <div className="admin-nav-bar" id="page-start" tabIndex={-1}>
         <nav aria-label="관리자 메뉴" className="admin-nav">
-          <Link className="admin-nav-home" href="/admin">관리자</Link>
+          <Link className="admin-nav-home" href={showEditor ? listHref : '/admin'}>관리자</Link>
           <div className="admin-nav-actions">
             <Link className="admin-text-button" href="/">
               <ArrowLeft size={14} aria-hidden="true" /> 홈
@@ -107,7 +110,7 @@ export default async function AdminPage({
               <p className="admin-notice" role="alert">
                 {databaseNotice || '수정할 경험을 찾을 수 없습니다.'}
               </p>
-              <Link className="admin-text-button" href="/admin">
+              <Link className="admin-text-button" href={listHref}>
                 <ArrowLeft size={14} aria-hidden="true" /> 목록으로
               </Link>
             </>
@@ -118,6 +121,7 @@ export default async function AdminPage({
                 .filter((tag) => tag.length > 0 && tag.length <= MAX_EXPERIENCE_TAG_LENGTH && !tag.includes(','))}
               experience={selectedExperience}
               key={selectedExperience?.id ?? 'new-experience'}
+              search={search}
             />
           )}
         </div>

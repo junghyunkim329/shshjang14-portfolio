@@ -6,6 +6,7 @@ import { uploadPresigned } from '@vercel/blob/client'
 import { useActionState, useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { BackToTop } from '@/components/back-to-top'
+import { adminExperienceHref } from '@/lib/admin-experience-navigation'
 import { saveExperience, type AdminActionState } from './actions'
 import type { Experience } from '@/lib/experiences'
 import {
@@ -61,10 +62,12 @@ export function ExperienceEditor({
   availableImages,
   availableTags,
   experience,
+  search,
 }: {
   availableImages: string[]
   availableTags: string[]
   experience: Experience | null
+  search: string
 }) {
   const [state, formAction, pending] = useActionState(
     saveExperience,
@@ -103,8 +106,8 @@ export function ExperienceEditor({
   const attachments = [...mediaAttachments, ...referenceAttachments]
 
   useEffect(() => {
-    if (state.success) router.push('/admin?status=saved')
-  }, [router, state.success])
+    if (state.success) router.push(adminExperienceHref(search, { status: 'saved' }))
+  }, [router, search, state.success])
 
   function selectTemplate(nextTemplate: ExperienceTemplateId) {
     if (nextTemplate === template) return
@@ -721,7 +724,7 @@ export function ExperienceEditor({
             <span aria-hidden="true" className="admin-publish-track" />
             {published ? '게시' : '비공개'}
           </button>
-          <Link className="admin-secondary-button" href="/admin">취소</Link>
+          <Link className="admin-secondary-button" href={adminExperienceHref(search)}>취소</Link>
           <button className="admin-primary-button" disabled={pending || uploading} type="submit">
             {uploading ? '파일 업로드 중...' : pending ? '저장 중...' : '경험 저장'}
           </button>

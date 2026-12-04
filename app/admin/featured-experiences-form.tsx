@@ -3,7 +3,8 @@
 import { Plus, Search, X } from 'lucide-react'
 import Link from 'next/link'
 import { useActionState, useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { adminExperienceHref } from '@/lib/admin-experience-navigation'
 import type { Experience } from '@/lib/experiences'
 import { formatExperienceTypeLabel } from '@/lib/experience-templates'
 import { saveFeaturedExperiences, type AdminActionState } from './actions'
@@ -25,13 +26,23 @@ export function FeaturedExperiencesForm({
 }) {
   const [state, formAction, pending] = useActionState(saveFeaturedExperiences, initialState)
   const [draftIds, setDraftIds] = useState<string[] | null>(null)
-  const [search, setSearch] = useState('')
+  const search = useSearchParams().get('q') ?? ''
   const searchInput = useRef<HTMLInputElement>(null)
   const router = useRouter()
 
   useEffect(() => {
     if (state.success) router.refresh()
   }, [router, state])
+
+  function setSearch(value: string) {
+    const url = new URL(window.location.href)
+    if (value) {
+      url.searchParams.set('q', value)
+    } else {
+      url.searchParams.delete('q')
+    }
+    window.history.replaceState(null, '', url)
+  }
 
   const selected = (draftIds ?? selectedIds)
     .filter((id) => experiences.some((experience) => experience.id === id && experience.published))
@@ -53,7 +64,7 @@ export function FeaturedExperiencesForm({
       <header className="admin-title-row">
         <h1>경험 관리</h1>
         {!databaseNotice && (
-          <Link className="admin-primary-button" href="/admin?new=1">
+          <Link className="admin-primary-button" href={adminExperienceHref(search, { new: '1' })}>
             <Plus size={15} aria-hidden="true" /> 경험 추가
           </Link>
         )}
@@ -146,7 +157,7 @@ export function FeaturedExperiencesForm({
                           <Link
                             aria-label={`${experience.title} 수정`}
                             className="admin-text-button"
-                            href={`/admin?edit=${encodeURIComponent(experience.id)}`}
+                            href={adminExperienceHref(search, { edit: experience.id })}
                           >
                             수정
                           </Link>
