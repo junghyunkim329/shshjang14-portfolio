@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Check, GripVertical, ImagePlus, Plus, X } from 'luc
 import { uploadPresigned } from '@vercel/blob/client'
 import { useActionState, useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useRouter } from 'next/navigation'
+import { BackToTop } from '@/components/back-to-top'
 import { saveExperience, type AdminActionState } from './actions'
 import type { Experience } from '@/lib/experiences'
 import {
@@ -704,6 +705,7 @@ export function ExperienceEditor({
       </section>
 
       <footer className="admin-editor-footer">
+        <BackToTop />
         {state.error && <p className="admin-form-message" role="alert">{state.error}</p>}
         <div className="admin-editor-actions">
           <button

@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react'
 import { AdminLoginForm } from './admin-login-form'
 import { FeaturedExperiencesForm } from './featured-experiences-form'
 import { ExperienceEditor } from './experience-editor'
+import { BackToTop } from '@/components/back-to-top'
 import { hasAdminSession, isAdminConfigured } from '@/lib/admin-auth'
 import {
   getDatabaseExperiences,
@@ -80,7 +81,7 @@ export default async function AdminPage({
 
   return (
     <main className={`admin-page ${showEditor ? 'admin-editor-page' : 'admin-dashboard'}`} id="top">
-      <div className="admin-nav-bar">
+      <div className="admin-nav-bar" id="page-start" tabIndex={-1}>
         <nav aria-label="관리자 메뉴" className="admin-nav">
           <Link className="admin-nav-home" href="/admin">관리자</Link>
           <div className="admin-nav-actions">
@@ -135,6 +136,7 @@ export default async function AdminPage({
             }))}
             selectedIds={selectedIds}
           />
+          <BackToTop />
         </div>
       )}
     </main>
