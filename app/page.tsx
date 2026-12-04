@@ -75,7 +75,7 @@ export default async function Home() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    중부대학교 정보보안 동아리 S.C.P
+                    중부대학교 정보보안 동아리 S.C.P 활동 중
                   </a>
                 </li>
                 <li>
@@ -84,7 +84,7 @@ export default async function Home() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    대학정보보호동아리 KUCIS
+                    2026 대학정보보호동아리 KUCIS 소속
                   </a>
                 </li>
                 <li>
@@ -93,7 +93,7 @@ export default async function Home() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    전국사이버보안동아리연합 CCA
+                    전국사이버보안동아리연합 CCA 소속
                   </a>
                 </li>
                 <li>
@@ -102,7 +102,7 @@ export default async function Home() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    대학생 보안 컨퍼런스 INC0GNITO
+                    대학생 보안 컨퍼런스 INC0GNITO 소속
                   </a>
                 </li>
                 <li>
@@ -111,7 +111,7 @@ export default async function Home() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    보안 커뮤니티 HSPACE
+                    보안 커뮤니티 HSPACE 소속
                   </a>
                 </li>
                 <li>
