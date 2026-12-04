@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { PortfolioImage } from '@/components/portfolio-image'
 import { isValidDateInput } from '@/lib/experience-dates'
-import { getExperienceTemplateLabel } from '@/lib/experience-templates'
+import { formatExperienceTypeLabel } from '@/lib/experience-templates'
 import type { Experience } from '@/lib/experiences'
 import {
   getExperienceCardImage,
@@ -48,7 +48,7 @@ export function ExperienceRows({
             <div className="experience-row-copy">
               <div className="experience-row-meta">
                 <span className="experience-row-type">
-                  {getExperienceTemplateLabel(experience.template)}
+                  {formatExperienceTypeLabel(experience.template, experience.activityGroup)}
                 </span>
                 {experience.date && (
                   <>

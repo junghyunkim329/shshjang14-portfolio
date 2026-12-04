@@ -5,14 +5,14 @@ import Link from 'next/link'
 import { useActionState, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Experience } from '@/lib/experiences'
-import { getExperienceTemplateLabel } from '@/lib/experience-templates'
+import { formatExperienceTypeLabel } from '@/lib/experience-templates'
 import { saveFeaturedExperiences, type AdminActionState } from './actions'
 import { DeleteExperienceForm } from './delete-experience-form'
 
 const initialState: AdminActionState = {}
 const featuredLimit = 3
 
-type ExperienceRow = Pick<Experience, 'id' | 'title' | 'description' | 'template' | 'startDate' | 'endDate' | 'ongoing' | 'published' | 'date' | 'tags'>
+type ExperienceRow = Pick<Experience, 'id' | 'title' | 'description' | 'template' | 'activityGroup' | 'startDate' | 'endDate' | 'ongoing' | 'published' | 'date' | 'tags'>
 
 export function FeaturedExperiencesForm({
   databaseNotice,
@@ -39,7 +39,12 @@ export function FeaturedExperiencesForm({
     selected.some((id, index) => id !== selectedIds[index])
   const query = search.trim().normalize().toLowerCase()
   const visible = experiences.filter((experience) =>
-    [experience.title, experience.description, getExperienceTemplateLabel(experience.template), ...experience.tags]
+    [
+      experience.title,
+      experience.description,
+      formatExperienceTypeLabel(experience.template, experience.activityGroup),
+      ...experience.tags,
+    ]
       .some((text) => text?.normalize().toLowerCase().includes(query)),
   )
 
@@ -112,7 +117,9 @@ export function FeaturedExperiencesForm({
                           ? [experience.startDate, experience.ongoing ? '현재' : experience.endDate].filter(Boolean).join(' – ').replaceAll('-', '.')
                           : experience.date}
                       </td>
-                      <td className="admin-row-type" role="cell">{getExperienceTemplateLabel(experience.template)}</td>
+                      <td className="admin-row-type" role="cell">
+                        {formatExperienceTypeLabel(experience.template, experience.activityGroup)}
+                      </td>
                       <td className="admin-row-status" role="cell">
                         <span className="admin-published" data-private={!experience.published || undefined}>
                           {experience.published ? '게시됨' : '비공개'}

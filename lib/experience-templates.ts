@@ -14,6 +14,10 @@ export function isExperienceActivityGroup(value: string): value is ExperienceAct
   return EXPERIENCE_ACTIVITY_GROUPS.some((group) => group === value)
 }
 
+export function getExperienceActivityGroupLabel(group: ExperienceActivityGroup) {
+  return group === '교내' ? '대내' : group
+}
+
 type ExperienceTemplate = {
   label: string
   description: string
@@ -91,4 +95,14 @@ export function shouldPreserveTemplateSections(
 
 export function getExperienceTemplateLabel(templateId: ExperienceTemplateId) {
   return EXPERIENCE_TEMPLATES[templateId].label
+}
+
+export function formatExperienceTypeLabel(
+  templateId: ExperienceTemplateId,
+  activityGroup?: ExperienceActivityGroup,
+) {
+  const templateLabel = getExperienceTemplateLabel(templateId)
+  return activityGroup && isExperienceActivityGroup(activityGroup)
+    ? `${getExperienceActivityGroupLabel(activityGroup)} ${templateLabel}`
+    : templateLabel
 }

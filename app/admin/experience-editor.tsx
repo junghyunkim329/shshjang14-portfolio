@@ -13,6 +13,7 @@ import {
   EXPERIENCE_ACTIVITY_GROUPS,
   EXPERIENCE_TEMPLATE_IDS,
   EXPERIENCE_TEMPLATES,
+  getExperienceActivityGroupLabel,
   shouldPreserveTemplateSections,
   type ExperienceTemplateId,
 } from '@/lib/experience-templates'
@@ -46,7 +47,7 @@ const referenceOptions = [
 const templateOptions = EXPERIENCE_TEMPLATE_IDS.map((value) => ({ value, label: EXPERIENCE_TEMPLATES[value].label }))
 const activityOptions = EXPERIENCE_ACTIVITY_GROUPS.map((value) => ({
   value,
-  label: value === '교내' ? '대내' : value,
+  label: getExperienceActivityGroupLabel(value),
 }))
 type EditableAttachment = ExperienceAttachment & { key: string }
 

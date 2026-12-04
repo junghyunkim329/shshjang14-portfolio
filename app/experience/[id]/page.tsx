@@ -9,7 +9,7 @@ import { hasAdminSession } from '@/lib/admin-auth'
 import { isExperienceMedia, type ExperienceAttachment } from '@/lib/experience-attachments'
 import { interleaveExperienceContent } from '@/lib/experience-content'
 import { getExperience } from '@/lib/experiences'
-import { getExperienceTemplateLabel } from '@/lib/experience-templates'
+import { formatExperienceTypeLabel } from '@/lib/experience-templates'
 import {
   buildExperienceMetadata,
   buildPageMetadata,
@@ -57,7 +57,7 @@ export default async function ExperienceDetail({
         <ExperienceBackButton />
         <header className="article-heading">
           <p>
-            {getExperienceTemplateLabel(experience.template)} · {experience.date}
+            {formatExperienceTypeLabel(experience.template, experience.activityGroup)} · {experience.date}
           </p>
           <h1>{experience.title}</h1>
           {experience.description && (

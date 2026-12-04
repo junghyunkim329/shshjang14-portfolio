@@ -4,6 +4,7 @@ import {
   EXPERIENCE_TEMPLATE_IDS,
   EXPERIENCE_TEMPLATES,
   createTemplateSections,
+  formatExperienceTypeLabel,
   isExperienceActivityGroup,
   isExperienceTemplateId,
   shouldPreserveTemplateSections,
@@ -68,4 +69,10 @@ test('활동 구분은 지원하는 값만 허용한다', () => {
   assert.equal(isExperienceActivityGroup('대외'), true)
   assert.equal(isExperienceActivityGroup(''), false)
   assert.equal(isExperienceActivityGroup('기타'), false)
+})
+
+test('공개 화면에서는 활동 구분을 경험 유형 앞에 표시하고 미분류 경험은 유형만 표시한다', () => {
+  assert.equal(formatExperienceTypeLabel('project', '교내'), '대내 프로젝트')
+  assert.equal(formatExperienceTypeLabel('activity', '대외'), '대외 활동')
+  assert.equal(formatExperienceTypeLabel('competition'), '공모전')
 })

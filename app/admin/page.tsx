@@ -131,8 +131,8 @@ export default async function AdminPage({
           )}
           <FeaturedExperiencesForm
             databaseNotice={databaseNotice}
-            experiences={experiences.map(({ id, title, description, template, startDate, endDate, ongoing, published, date, tags }) => ({
-              id, title, description, template, startDate, endDate, ongoing, published, date, tags,
+            experiences={experiences.map(({ id, title, description, template, activityGroup, startDate, endDate, ongoing, published, date, tags }) => ({
+              id, title, description, template, activityGroup, startDate, endDate, ongoing, published, date, tags,
             }))}
             selectedIds={selectedIds}
           />
