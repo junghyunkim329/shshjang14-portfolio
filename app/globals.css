@@ -372,13 +372,13 @@ main {
 }
 .experience-back-button {
   margin: 0 0 32px;
-  padding: 10px 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
+  padding: 0;
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: 50%;
   background: var(--surface);
   color: var(--ink);
   font: inherit;
