@@ -330,6 +330,34 @@
   font-size: 13px;
 }
 
+.admin-search-field input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.admin-search-clear {
+  display: grid;
+  flex: 0 0 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #eeedeb;
+  color: var(--admin-muted);
+  cursor: pointer;
+}
+
+.admin-search-clear:disabled {
+  background: transparent;
+  opacity: 0.6;
+  cursor: default;
+}
+
+.admin-search-clear:enabled:hover {
+  background: #e5e3df;
+  color: var(--ink);
+}
+
 .admin-table {
   width: 100%;
   border-collapse: collapse;

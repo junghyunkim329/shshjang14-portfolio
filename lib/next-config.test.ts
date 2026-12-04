@@ -31,3 +31,26 @@ test('모든 경로에 기본 보안 헤더를 적용한다', async () => {
     /connect-src 'self' https:\/\/\*\.blob\.vercel-storage\.com/,
   )
 })
+
+test('개발용 CSP 예외는 운영 응답에 적용되지 않는다', async () => {
+  const environmentVariables: NodeJS.Dict<string> = process.env
+  const originalNodeEnv = environmentVariables.NODE_ENV
+  const getHeaders = nextConfig.headers
+  assert.ok(getHeaders)
+
+  try {
+    for (const environment of ['development', 'production']) {
+      environmentVariables.NODE_ENV = environment
+      const rules: Awaited<ReturnType<typeof getHeaders>> = await getHeaders()
+      const policy: string | undefined = rules
+        .find(({ source }) => source === '/(.*)')
+        ?.headers.find(({ key }) => key === 'Content-Security-Policy')?.value
+      assert.ok(policy)
+      assert.equal(policy.includes("'unsafe-eval'"), environment === 'development')
+      assert.equal(policy.includes('upgrade-insecure-requests'), environment === 'production')
+    }
+  } finally {
+    if (originalNodeEnv === undefined) delete environmentVariables.NODE_ENV
+    else environmentVariables.NODE_ENV = originalNodeEnv
+  }
+})

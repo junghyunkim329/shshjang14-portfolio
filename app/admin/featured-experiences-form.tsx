@@ -1,8 +1,8 @@
 'use client'
 
-import { Plus, Search } from 'lucide-react'
+import { Plus, Search, X } from 'lucide-react'
 import Link from 'next/link'
-import { useActionState, useEffect, useState } from 'react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Experience } from '@/lib/experiences'
 import { getExperienceTemplateLabel } from '@/lib/experience-templates'
@@ -26,6 +26,7 @@ export function FeaturedExperiencesForm({
   const [state, formAction, pending] = useActionState(saveFeaturedExperiences, initialState)
   const [draftIds, setDraftIds] = useState<string[] | null>(null)
   const [search, setSearch] = useState('')
+  const searchInput = useRef<HTMLInputElement>(null)
   const router = useRouter()
 
   useEffect(() => {
@@ -36,10 +37,10 @@ export function FeaturedExperiencesForm({
     .filter((id) => experiences.some((experience) => experience.id === id && experience.published))
   const dirty = selected.length !== selectedIds.length ||
     selected.some((id, index) => id !== selectedIds[index])
-  const query = search.trim().toLowerCase()
+  const query = search.trim().normalize().toLowerCase()
   const visible = experiences.filter((experience) =>
     [experience.title, experience.description, getExperienceTemplateLabel(experience.template), ...experience.tags]
-      .some((text) => text.toLowerCase().includes(query)),
+      .some((text) => text?.normalize().toLowerCase().includes(query)),
   )
 
   return (
@@ -62,16 +63,29 @@ export function FeaturedExperiencesForm({
           </dl>
           <section aria-label="등록된 경험" className="admin-list">
             <div className="admin-list-search">
-              <label className="admin-search-field">
+              <div className="admin-search-field">
                 <Search size={16} aria-hidden="true" />
                 <input
                   aria-label="경험 검색"
                   onChange={(event) => setSearch(event.currentTarget.value)}
                   placeholder="검색"
+                  ref={searchInput}
                   type="search"
                   value={search}
                 />
-              </label>
+                <button
+                  aria-label="검색어 지우기"
+                  className="admin-search-clear"
+                  disabled={!search}
+                  onClick={() => {
+                    setSearch('')
+                    searchInput.current?.focus()
+                  }}
+                  type="button"
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              </div>
             </div>
             <table className="admin-table" role="table" aria-label="경험 목록">
               <thead role="rowgroup">
