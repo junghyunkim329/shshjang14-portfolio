@@ -41,27 +41,30 @@ export async function loginAdmin(
   _previousState: AdminActionState,
   formData: FormData,
 ): Promise<AdminActionState> {
+  if (!isAdminConfigured()) {
+    return {
+      error: '관리자 비밀번호와 세션 비밀(32바이트 이상)을 설정해주세요.',
+    }
+  }
+
   try {
     const attempt = await registerAdminLoginAttempt()
     if (!attempt.allowed) {
-      return { error: '로그인 시도가 너무 많습니다. 잠시 후 다시 시도해주세요.' }
+      const minutes = Math.ceil(attempt.retryAfterSeconds / 60)
+      return { error: `로그인 시도가 너무 많습니다. 약 ${minutes}분 후 다시 시도해주세요.` }
     }
+
+    const password = formData.get('password')
+    if (typeof password !== 'string' || !verifyAdminPassword(password)) {
+      return { error: '비밀번호가 올바르지 않습니다.' }
+    }
+
+    await createAdminSession()
   } catch (error) {
-    console.error('Failed to verify admin login rate limit:', error)
+    console.error('Failed to complete admin login:', error)
     return { error: '로그인을 확인할 수 없습니다. 잠시 후 다시 시도해주세요.' }
   }
 
-  const passwordValue = formData.get('password')
-  const password = typeof passwordValue === 'string' ? passwordValue : ''
-  if (!verifyAdminPassword(password)) {
-    return {
-      error: isAdminConfigured()
-        ? '비밀번호가 올바르지 않습니다.'
-        : '관리자 인증 환경 변수(ADMIN_PASSWORD, ADMIN_SESSION_SECRET)를 설정해주세요.',
-    }
-  }
-
-  await createAdminSession()
   redirect('/admin')
 }
 

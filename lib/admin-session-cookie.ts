@@ -6,8 +6,9 @@ export const ADMIN_LOGIN_WINDOW_SECONDS = 15 * 60
 export function getAdminLoginAttemptState(
   attemptCount: number,
   retryAfterSeconds: number,
+  limit = ADMIN_LOGIN_ATTEMPT_LIMIT,
 ) {
-  const allowed = attemptCount <= ADMIN_LOGIN_ATTEMPT_LIMIT
+  const allowed = attemptCount <= limit
   return {
     allowed,
     retryAfterSeconds: allowed ? 0 : Math.max(1, retryAfterSeconds),
