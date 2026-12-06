@@ -1,7 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { Search } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
+import { Search, X } from 'lucide-react'
 import { ExperienceRows } from '@/components/experience-rows'
 import { rankExperienceTags } from '@/lib/experience-tags'
 import type { Experience } from '@/lib/experiences'
@@ -10,6 +10,7 @@ const POPULAR_TAG_COUNT = 7
 
 export function ExperienceList({ experiences }: { experiences: Experience[] }) {
   const [query, setQuery] = useState('')
+  const searchInput = useRef<HTMLInputElement>(null)
   const [selectedTag, setSelectedTag] = useState('전체')
   const [showAllTags, setShowAllTags] = useState(false)
 
@@ -45,16 +46,29 @@ export function ExperienceList({ experiences }: { experiences: Experience[] }) {
   return (
     <>
       <section className="experience-controls" aria-label="경험 검색 및 필터">
-        <label className="experience-search">
+        <div className="experience-search">
           <Search size={20} aria-hidden="true" />
-          <span className="sr-only">경험 검색</span>
           <input
+            aria-label="경험 검색"
             type="search"
             placeholder="경험이나 태그를 검색해보세요"
+            ref={searchInput}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
-        </label>
+          <button
+            aria-label="검색어 지우기"
+            className="experience-search-clear"
+            disabled={!query}
+            onClick={() => {
+              setQuery('')
+              searchInput.current?.focus()
+            }}
+            type="button"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
         <div
           id="experience-tag-options"
           className="experience-filters"

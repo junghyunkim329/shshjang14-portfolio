@@ -230,26 +230,48 @@ main {
   color: var(--muted);
 }
 .experience-search:focus-within {
-  border-color: #0b0b0b;
-  box-shadow:
-    0 0 0 2px var(--surface),
-    0 0 0 4px var(--ink);
+  background: var(--surface-muted);
+  color: var(--ink-subtle);
+}
+.experience-search > svg {
+  flex-shrink: 0;
 }
 .experience-search input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   border: 0;
   outline: 0;
   color: var(--ink);
   background: transparent;
   font: inherit;
 }
-.experience-search input:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 4px;
-  border-radius: 4px;
+.experience-search input::-webkit-search-cancel-button {
+  appearance: none;
 }
 .experience-search input::placeholder {
   color: var(--placeholder);
+}
+.experience-search-clear {
+  display: grid;
+  flex: 0 0 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: #eeedeb;
+  color: #666662;
+  cursor: pointer;
+}
+.experience-search-clear:disabled {
+  background: transparent;
+  opacity: 0.6;
+  cursor: default;
+}
+.experience-search-clear:enabled:hover {
+  background: #e5e3df;
+  color: var(--ink);
+}
+.experience-search-clear:focus-visible {
+  outline-color: var(--ink-subtle);
 }
 .experience-filters {
   display: flex;
