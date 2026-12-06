@@ -122,6 +122,11 @@ export function FeaturedExperiencesForm({
                       <th className="admin-row-name" role="rowheader" scope="row">
                         <strong>{experience.title}</strong>
                         <span>{experience.description}</span>
+                        {experience.tags.length > 0 && (
+                          <ul aria-label="태그" className="admin-row-tags" role="list">
+                            {experience.tags.map((tag) => <li key={tag}>{tag}</li>)}
+                          </ul>
+                        )}
                       </th>
                       <td className="admin-row-date" role="cell">
                         {experience.startDate
