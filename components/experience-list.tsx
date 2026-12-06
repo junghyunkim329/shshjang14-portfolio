@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { ExperienceRows } from '@/components/experience-rows'
 import { rankExperienceTags } from '@/lib/experience-tags'
+import { formatExperienceTypeLabel } from '@/lib/experience-templates'
 import type { Experience } from '@/lib/experiences'
 
 const POPULAR_TAG_COUNT = 7
@@ -35,6 +36,7 @@ export function ExperienceList({ experiences }: { experiences: Experience[] }) {
         experience.title,
         experience.description,
         experience.date,
+        formatExperienceTypeLabel(experience.template, experience.activityGroup),
         ...experience.tags,
       ]
         .join(' ')
@@ -51,7 +53,7 @@ export function ExperienceList({ experiences }: { experiences: Experience[] }) {
           <input
             aria-label="경험 검색"
             type="search"
-            placeholder="경험이나 태그를 검색해보세요"
+            placeholder="경험, 유형, 태그 검색"
             ref={searchInput}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
